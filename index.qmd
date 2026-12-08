@@ -5,7 +5,7 @@ author: "Marcelo Araya-Salas"
 toc: false
 ---
 
-This site contains the analysis of how road noise affects the singing activity of three bird species in the tropical dry forest of Santa Rosa National Park, Guanacaste, Costa Rica. Two sites were recorded at dawn (05:00–08:00) in April 2014: a highway with heavy traffic (BUSY, HW) and an inner road with little traffic (LEASTBUSY, IR). Each site had five recording points about 300 m apart, with the recorder 50 m from the road and 1.5 m above the ground. Each point was recorded on a different morning, with one 2-min recording every 5 min (347 recordings).
+This site contains the analysis of how road noise affects the singing activity of three bird species in the tropical dry forest of Santa Rosa National Park, Guanacaste, Costa Rica. Two sites were recorded at dawn (05:00–08:00) in April 2014: a highway with high traffic and an inner road with low traffic. Each site had five recording points about 300 m apart, with the recorder 50 m from the road and 1.5 m above the ground. Each point was recorded on a different morning, with one 2-min recording every 5 min (347 recordings).
 
 The focal species sing in different frequency bands: White-tipped Dove (*Leptotila verreauxi*, ~0.4 kHz), Thicket Tinamou (*Crypturellus cinnamomeus*, ~1.4 kHz) and Yellow-green Vireo (*Vireo flavoviridis*, ~3.6 kHz). Traffic noise is concentrated below 2 kHz, so the two low-frequency species are expected to be more affected.
 
@@ -42,13 +42,13 @@ In the noise models, noise is centered within each site. The effects are therefo
 
 :::: {.grid .result-row}
 ::: {.g-col-12 .g-col-md-5}
-**The two low-frequency species sing less at the highway, and the high-frequency species sings more.** Compared with the inner road, the Thicket Tinamou sang 60% less at the highway (ratio 0.40, 95% CI [0.17, 0.92]) and the White-tipped Dove about 40% less, although its interval includes no difference (0.59, [0.27, 1.36]). The Yellow-green Vireo sang more than three times as much (3.37, [1.56, 8.29]).
+**The two low-frequency species sing less with high traffic, and the high-frequency species sings more.** Compared with the site with low traffic, the Thicket Tinamou sang 60% less at the site with high traffic (ratio 0.40, 95% CI [0.18, 0.86]) and the White-tipped Dove about 40% less, although its interval includes no difference (0.59, [0.27, 1.28]). The Yellow-green Vireo sang more than three times as much (3.38, [1.54, 7.86]).
 
-The model with a different site effect for each species fit better than one with the same effect for all (difference in expected log predictive density 25.2 ± 7.0). Site comparisons rest on one highway and one inner road, so they may include other differences between the two places besides traffic.
+The model with a different site effect for each species fit better than one with the same effect for all (difference in expected log predictive density 25.4 ± 7.0). Site comparisons rest on one site with high traffic and one with low traffic, so they may include other differences between the two places besides traffic.
 :::
 
 ::: {.g-col-12 .g-col-md-7}
-![Songs per recording at the highway relative to the inner road for each species (posterior medians and 95% credible intervals, Model 2). Values below 1 mean fewer songs at the highway. Frequencies are the species' mean peak frequency.](output/figures/site_contrast.png)
+![Songs per recording with high traffic relative to low traffic for each species (posterior medians and 95% credible intervals, Model 2). Values below 1 mean fewer songs with high traffic. Frequencies are the species' mean peak frequency.](output/figures/site_contrast.png)
 :::
 ::::
 
@@ -56,9 +56,9 @@ The model with a different site effect for each species fit better than one with
 ::: {.g-col-12 .g-col-md-5}
 **Traffic noise reduces singing in the two low-frequency species, but not in the Yellow-green Vireo.** These models use the variation among recordings within each site, so they do not depend on the site comparison. Effects are in log songs per standard deviation of noise.
 
-- **White-tipped Dove, the lowest-pitched species, sings less with more noise of both kinds**: traffic noise (−0.56, 95% CI [−0.84, −0.30]) and background noise in its band (−0.65, [−0.86, −0.44]).
-- **Thicket Tinamou sings less with more traffic noise** (−0.30, 95% CI [−0.53, −0.08]), but background noise in its band has no clear effect (0.14, [−0.22, 0.53]).
-- **Yellow-green Vireo is not affected by traffic noise** (0.07, 95% CI [−0.10, 0.23]), but **sings less with more background noise in its band (3–4 kHz)** (−0.92, [−1.31, −0.58]). This band is above most traffic noise, so this noise more likely comes from insects.
+- **White-tipped Dove, the lowest-pitched species, sings less with more noise of both kinds**: traffic noise (−0.56, 95% CI [−0.85, −0.30]) and background noise in its band (−0.64, [−0.86, −0.44]).
+- **Thicket Tinamou sings less with more traffic noise** (−0.30, 95% CI [−0.54, −0.08]), but background noise in its band has no clear effect (0.14, [−0.22, 0.51]).
+- **Yellow-green Vireo is not affected by traffic noise** (0.07, 95% CI [−0.11, 0.23]), but **sings less with more background noise in its band (3–4 kHz)** (−0.93, [−1.32, −0.58]). This band is above most traffic noise, so this noise more likely comes from insects.
 :::
 
 ::: {.g-col-12 .g-col-md-7}
@@ -68,13 +68,13 @@ The model with a different site effect for each species fit better than one with
 
 :::: {.grid .result-row}
 ::: {.g-col-12 .g-col-md-5}
-**The highway is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher at the highway, as expected from passing vehicles.
+**The site with high traffic is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher with high traffic, as expected from passing vehicles.
 
-Sound level meter readings taken at the road during the same hours were also 9–15 dB higher at the highway (mean 55–57 dB C against 41–48 dB C). The background noise, however, was about 4 dB higher at the inner road at low frequencies and about 2 dB higher above 4 kHz. The two recorders (one per site) had the same settings, so this is likely a real difference in steady noise (for instance insects or wind), although part of it could come from differences in microphone sensitivity between the two units (typically a few dB).
+Sound level meter readings taken at the road during the same hours were also 9–15 dB higher with high traffic (mean 55–57 dB C against 41–48 dB C). The background noise, however, was about 4 dB higher with low traffic at low frequencies and about 2 dB higher above 4 kHz. The two recorders (one per site) had the same settings, so this is likely a real difference in steady noise (for instance insects or wind), although part of it could come from differences in microphone sensitivity between the two units (typically a few dB).
 :::
 
 ::: {.g-col-12 .g-col-md-7}
-![Noise level by frequency band at the inner road and the highway (mean ± 2 SE across recordings). Left: background noise (10th percentile of frame levels). Right: mean level (Leq), which includes passing vehicles.](output/figures/noise_profile.png)
+![Noise level by frequency band with low and high traffic (mean ± 2 SE across recordings). Left: background noise (10th percentile of frame levels). Right: mean level (Leq), which includes passing vehicles.](output/figures/noise_profile.png)
 :::
 ::::
 

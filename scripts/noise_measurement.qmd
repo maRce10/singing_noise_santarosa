@@ -1,6 +1,6 @@
 ---
 title: Noise measurement
-subtitle: Noise levels by frequency band at a highway and an inner road (Santa Rosa NP, dawn, April 2014)
+subtitle: Noise levels by frequency band at a site with high traffic and a site with low traffic (Santa Rosa NP, dawn, April 2014)
 author: <a href="https://marce10.github.io/">Marcelo Araya-Salas</a>
 date: "`r Sys.Date()`"
 toc: true
@@ -42,7 +42,7 @@ knitr::opts_chunk$set(
 # Purpose {.unnumbered .unlisted}
 
 - Measure noise level (dBFS) in fixed frequency bands and in the band of each focal species, for every dawn recording
-- Describe how noise differs between the highway (BUSY) and the inner road (LEASTBUSY)
+- Describe how noise differs between the site with high traffic and the site with low traffic
 
 :::
 
@@ -68,7 +68,7 @@ dir.create("./output/figures", showWarnings = FALSE, recursive = TRUE)
 
 # Recordings
 
-Two sites were recorded: a highway with heavy traffic (BUSY, HW) and an inner road with little traffic (LEASTBUSY, IR). Each site had five recording points about 300 m apart along the road (see `Study site points.kml`), with the recorder 50 m from the road and 1.5 m above the ground. Each point was recorded on a single morning, from 05:00 to 08:00, with one 2-min recording every 5 min (22.05 kHz, 16 bit). Only the left channel is used. Both sites were recorded at the same times with two recorders, one per site, with the same settings. Recordings are not calibrated, so levels are given in dB relative to full scale (dBFS). Because settings were the same, levels can be compared between sites, except for small differences in microphone sensitivity between units (typically a few dB).
+Two sites were recorded: a highway with high traffic and an inner road with low traffic. Each site had five recording points about 300 m apart along the road (see `Study site points.kml`), with the recorder 50 m from the road and 1.5 m above the ground. Each point was recorded on a single morning, from 05:00 to 08:00, with one 2-min recording every 5 min (22.05 kHz, 16 bit). Only the left channel is used. Both sites were recorded at the same times with two recorders, one per site, with the same settings. Recordings are not calibrated, so levels are given in dB relative to full scale (dBFS). Because settings were the same, levels can be compared between sites, except for small differences in microphone sensitivity between units (typically a few dB).
 
 # Measurement method
 
@@ -217,9 +217,9 @@ noise <- fread(noise_file)
 noise[band == "Tm", band := "Cc"]
 
 # site, day, point and hour from the file name
-noise[, sitio := factor(sub("_.*", "", grabacion), levels = c("LEASTBUSY", "BUSY"))]
+noise[, sitio := factor(sub("_.*", "", grabacion), levels = c("LEASTBUSY", "BUSY"), labels = c("low traffic", "high traffic"))]
 noise[, dia := as.integer(substr(sub("^[^_]+_", "", grabacion), 7, 8))]
-noise[, punto := paste0(ifelse(sitio == "BUSY", "HW", "IR"), 29 - dia)]
+noise[, punto := paste0(ifelse(sitio == "high traffic", "HW", "IR"), 29 - dia)]
 hhmm <- substr(sub(".*_", "", noise$grabacion), 1, 4)
 noise[, hora := as.numeric(substr(hhmm, 1, 2)) + as.numeric(substr(hhmm, 3, 4)) / 60]
 noise[, dia := factor(dia)]
@@ -247,7 +247,7 @@ dcast(noise_sum[, .(medida, sitio, band, mean = round(mean, 1))], medida + band 
 gg_noise <- ggplot(noise_sum, aes(x = band, y = mean, color = sitio, group = sitio)) +
   geom_line(position = position_dodge(width = 0.3)) +
   geom_pointrange(aes(ymin = mean - 2 * se, ymax = mean + 2 * se), position = position_dodge(width = 0.3)) +
-  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site", labels = c("Inner road\n(LEASTBUSY)", "Highway\n(BUSY)")) +
+  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site") +
   facet_wrap(~medida) +
   labs(x = "Frequency band (kHz)", y = "Level (dBFS)") +
   theme_classic(base_size = 13)
@@ -257,7 +257,7 @@ gg_noise
 ggsave("./output/figures/noise_profile.png", gg_noise, width = 9, height = 4, dpi = 300)
 ```
 
-The two measures disagree: the mean level is 7–11 dB higher at BUSY below 2 kHz, as expected from passing vehicles, but the background noise is higher at LEASTBUSY in every band. As both recorders had the same settings, this is likely a real difference in steady noise (for instance insects or wind), although part of it could come from differences in microphone sensitivity between units.
+The two measures disagree: the mean level is 7–11 dB higher with high traffic below 2 kHz, as expected from passing vehicles, but the background noise is higher with low traffic in every band. As both recorders had the same settings, this is likely a real difference in steady noise (for instance insects or wind), although part of it could come from differences in microphone sensitivity between units.
 
 ## Noise through the morning
 
@@ -268,7 +268,7 @@ noise_hour[, band := factor(band, levels = band_levels)]
 ggplot(noise_hour, aes(x = hora, y = leq_dbfs, color = sitio)) +
   geom_point(alpha = 0.5) +
   geom_smooth(se = FALSE, method = "loess") +
-  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site", labels = c("Inner road\n(LEASTBUSY)", "Highway\n(BUSY)")) +
+  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site") +
   facet_wrap(~band, nrow = 1) +
   labs(x = "Hour", y = "Mean level, Leq (dBFS)") +
   theme_classic(base_size = 13)
@@ -281,7 +281,7 @@ Vehicles were counted during one hour at each site, at 06:00 and 09:00 in the mo
 ```{r}
 cars <- as.data.table(read_excel("./data/raw/Noise&Traffic_Final.xlsx", sheet = "Cars"))
 cars[, hora := format(Time, "%H:%M")]
-cars[, sitio := ifelse(Location == "HW", "Highway (BUSY)", "Inner road (LEASTBUSY)")]
+cars[, sitio := ifelse(Location == "HW", "high traffic", "low traffic")]
 
 cars[, .(counts = .N, light_vehicles_per_h = round(mean(Light), 1), heavy_vehicles_per_h = round(mean(Heavy), 1)), by = .(sitio, hora)][order(sitio, hora)]
 ```
@@ -290,7 +290,7 @@ cars[, .(counts = .N, light_vehicles_per_h = round(mean(Light), 1), heavy_vehicl
 spl <- as.data.table(read_excel("./data/raw/Noise&Traffic_Final.xlsx", sheet = "Noise", na = c("", ".")))
 spl <- spl[!is.na(`Average Noise`)]
 spl[, hora := format(Time, "%H:%M")]
-spl[, sitio := ifelse(Location == "HW", "Highway (BUSY)", "Inner road (LEASTBUSY)")]
+spl[, sitio := ifelse(Location == "HW", "high traffic", "low traffic")]
 
 spl[, .(measurements = .N, mean_dBC = round(mean(as.numeric(`Average Noise`)), 1), max_dBC = round(mean(as.numeric(`Noise Max C`), na.rm = TRUE), 1), min_dBC = round(mean(as.numeric(`Noise Min C`), na.rm = TRUE), 1)), by = .(sitio, hora)][order(sitio, hora)]
 ```
@@ -321,7 +321,7 @@ ce <- conditional_effects(m3, "band:sitio")[[1]]
 
 gg_m3 <- ggplot(ce, aes(x = band, y = estimate__, color = sitio)) +
   geom_pointrange(aes(ymin = lower__, ymax = upper__), position = position_dodge(width = 0.3), size = 0.7) +
-  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site", labels = c("Inner road\n(LEASTBUSY)", "Highway\n(BUSY)")) +
+  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site") +
   labs(x = "Frequency band (kHz)", y = "Background noise (dBFS)") +
   theme_classic(base_size = 13) +
   theme(legend.key.spacing.y = unit(0.4, "cm"))

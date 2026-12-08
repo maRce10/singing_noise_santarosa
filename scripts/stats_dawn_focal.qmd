@@ -1,6 +1,6 @@
 ---
 title: Statistical analysis
-subtitle: Road noise and singing activity of three focal species at a highway and an inner road in Santa Rosa NP (dawn, April 2014)
+subtitle: Road noise and singing activity of three focal species at a site with high traffic and a site with low traffic in Santa Rosa NP (dawn, April 2014)
 author: <a href="https://marce10.github.io/">Marcelo Araya-Salas</a>
 date: "`r Sys.Date()`"
 toc: true
@@ -97,7 +97,7 @@ cnt[, punto := paste0(ifelse(sitio == "BUSY", "HW", "IR"), 29 - dia)]
 dat <- melt(cnt, id.vars = c("grabacion", "sitio", "dia", "punto", "hora"), measure.vars = c("Cc", "Vf", "Lv"), variable.name = "especie", value.name = "cantos")
 
 dat <- dat[!is.na(cantos)]
-dat[, sitio := factor(sitio, levels = c("LEASTBUSY", "BUSY"))]
+dat[, sitio := factor(sitio, levels = c("LEASTBUSY", "BUSY"), labels = c("low traffic", "high traffic"))]
 dat[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
 dat[, dia := factor(dia)]
 dat[, hora_sc := (hora - mean(hora)) / sd(hora)]
@@ -131,7 +131,7 @@ dat[, .(recordings = .N, mean_songs = round(mean(cantos), 2), prop_zero = round(
 ggplot(dat[, .(cantos = mean(cantos)), by = .(especie, sitio, hora)][, especie := factor(sp_names[as.character(especie)], levels = sp_names)], aes(x = hora, y = cantos, color = sitio)) +
   geom_point(alpha = 0.6) +
   geom_smooth(se = FALSE, method = "loess") +
-  scale_color_viridis_d(begin = 0.2, end = 0.8) +
+  scale_color_viridis_d(begin = 0.2, end = 0.8, name = "Site") +
   facet_wrap(~especie, scales = "free_y") +
   labs(x = "Hour", y = "Songs per recording (mean across days)") +
   theme_classic()
@@ -172,7 +172,7 @@ dat[, especie := factor(sp_names[as.character(especie)], levels = sp_names)]
 
 ## M2: site effect by species
 
-Does the difference between the busy and the least busy site depend on species frequency? Prediction: stronger negative effect of BUSY on the low-frequency species (White-tipped Dove, Thicket Tinamou) than on the Yellow-green Vireo. Five points per site (one per day), ~300 m apart along each road; site effects still include any other difference between the two roads.
+Does the difference between the site with high traffic and the site with low traffic depend on species frequency? Prediction: stronger negative effect of high traffic on the low-frequency species (White-tipped Dove, Thicket Tinamou) than on the Yellow-green Vireo. Five points per site (one per day), ~300 m apart along each road; site effects still include any other difference between the two roads.
 
 ```{r}
 m2_inter <- brm(
@@ -203,19 +203,19 @@ loo::loo_compare(loo(m2_inter), loo(m2_add))
 ```{r}
 #| output: asis
 
-brms_summary(m2_inter, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo "))
+brms_summary(m2_inter, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic"))
 ```
 
-### Site contrast (BUSY / LEASTBUSY) per species
+### Site contrast (high traffic / low traffic) per species
 
-Ratio of expected songs per recording (BUSY over LEASTBUSY), at the mean hour.
+Ratio of expected songs per recording (high traffic over low traffic), at the mean hour.
 
 ```{r}
 nd <- CJ(especie = levels(dat$especie), sitio = levels(dat$sitio), hora_sc = 0)
 ep <- posterior_epred(m2_inter, newdata = nd, re_formula = NA)
 
 ratios <- rbindlist(lapply(levels(dat$especie), function(sp) {
-  r <- ep[, nd$especie == sp & nd$sitio == "BUSY"] / ep[, nd$especie == sp & nd$sitio == "LEASTBUSY"]
+  r <- ep[, nd$especie == sp & nd$sitio == "high traffic"] / ep[, nd$especie == sp & nd$sitio == "low traffic"]
   data.table(especie = sp, ratio = median(r), l95 = quantile(r, 0.025), u95 = quantile(r, 0.975))
 }))
 ratios
@@ -246,7 +246,7 @@ m1 <- brm(
 #| eval: !expr has_noise
 #| output: asis
 
-brms_summary(m1, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo "))
+brms_summary(m1, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic"))
 ```
 
 ```{r}
@@ -278,7 +278,7 @@ m1b <- brm(
 #| eval: !expr has_noise
 #| output: asis
 
-brms_summary(m1b, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo "))
+brms_summary(m1b, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic"))
 ```
 
 ```{r}
@@ -305,7 +305,7 @@ gg_site <- ggplot(ratios, aes(x = especie, y = ratio)) +
   geom_pointrange(aes(ymin = l95, ymax = u95), color = viridis(1, begin = 0.3), size = 0.8) +
   scale_y_log10(breaks = c(0.25, 0.5, 1, 2, 4, 8)) +
   scale_x_discrete(labels = sp_lab) +
-  labs(x = NULL, y = "Songs at BUSY / LEASTBUSY") +
+  labs(x = NULL, y = "Songs with high traffic / low traffic") +
   theme_classic(base_size = 13)
 
 gg_site
@@ -340,7 +340,7 @@ gg_noise_eff <- ggplot(sl, aes(x = especie, y = est, color = medida)) +
 gg_noise_eff
 ggsave("./output/figures/noise_effects.png", gg_noise_eff, width = 6, height = 5, dpi = 300)
 
-fwrite(rbind(ratios[, .(model = "M2", especie, measure = "BUSY/LEASTBUSY", est = ratio, l95, u95)], sl[, .(model = c("M1", "M1b")[as.integer(medida)], especie, measure = medida, est, l95, u95)]), "./data/processed/main_results_dawn.csv")
+fwrite(rbind(ratios[, .(model = "M2", especie, measure = "high traffic / low traffic", est = ratio, l95, u95)], sl[, .(model = c("M1", "M1b")[as.integer(medida)], especie, measure = medida, est, l95, u95)]), "./data/processed/main_results_dawn.csv")
 ```
 
 # Pending questions
