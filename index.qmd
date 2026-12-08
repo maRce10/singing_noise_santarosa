@@ -70,7 +70,7 @@ The model with a different site effect for each species fit better than one with
 ::: {.g-col-12 .g-col-md-5}
 **The highway is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher at the highway, as expected from passing vehicles.
 
-Sound level meter readings taken at the road during the same hours were also 9–15 dB higher at the highway (mean 55–57 dB C against 41–48 dB C). The background noise, however, was about 4 dB higher at the inner road at low frequencies and about 2 dB higher above 4 kHz. Both recorders were the same model with the same settings, so this is likely a real difference in steady noise (for instance insects or wind), although part of it could come from differences in microphone sensitivity between the two units (typically a few dB).
+Sound level meter readings taken at the road during the same hours were also 9–15 dB higher at the highway (mean 55–57 dB C against 41–48 dB C). The background noise, however, was about 4 dB higher at the inner road at low frequencies and about 2 dB higher above 4 kHz. The two recorders (one per site) had the same settings, so this is likely a real difference in steady noise (for instance insects or wind), although part of it could come from differences in microphone sensitivity between the two units (typically a few dB).
 :::
 
 ::: {.g-col-12 .g-col-md-7}
@@ -79,10 +79,6 @@ Sound level meter readings taken at the road during the same hours were also 9�
 ::::
 
 :::::
-
-## Pending
-
-- Confirm that each site had its own recorder (both sites were recorded at the same times), of the same model and with the same settings
 
 ## Reproducibility
 

@@ -345,7 +345,6 @@ fwrite(rbind(ratios[, .(model = "M2", especie, measure = "BUSY/LEASTBUSY", est =
 
 # Pending questions
 
-- Confirm that each site had its own recorder (both sites were recorded at the same times), of the same model and with the same settings
 - Count duration: whole 2-min recording?
 - `SPL_results_Dawn.csv` is normalized per clip (max = 1) and is not used here
 
