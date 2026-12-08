@@ -10,7 +10,7 @@ execute:
   freeze: auto
 
 website:
-  title: "Road noise and bird song in a tropical dry forest"
+  title: "Road noise and bird vocal activity in a tropical dry forest"
   site-url: https://marce10.github.io/singing_noise_santarosa/
   repo-url: https://github.com/maRce10/singing_noise_santarosa
   page-navigation: true

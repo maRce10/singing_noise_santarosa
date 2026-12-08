@@ -1,6 +1,6 @@
 ---
 title: Statistical analysis
-subtitle: Road noise and singing activity of three focal species at a site with high traffic and a site with low traffic in Santa Rosa NP (dawn, April 2014)
+subtitle: Road noise and vocal activity of three focal species at a site with high traffic and a site with low traffic in Santa Rosa NP (dawn, April 2014)
 author: <a href="https://marce10.github.io/">Marcelo Araya-Salas</a>
 date: "`r Sys.Date()`"
 toc: true
@@ -42,8 +42,8 @@ knitr::opts_chunk$set(
 # Purpose {.unnumbered .unlisted}
 
 - Build a long table (recording x species) of song counts for the three focal species
-- Relate singing activity to site and to the noise measured in each species' frequency band (see [Noise measurement](noise_measurement.qmd))
-- Fit regression models on how road noise affects singing activity
+- Relate vocal activity to site and to the noise measured in each species' frequency band (see [Noise measurement](noise_measurement.qmd))
+- Fit regression models on how road noise affects vocal activity
 
 :::
 

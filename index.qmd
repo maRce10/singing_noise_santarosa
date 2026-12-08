@@ -1,11 +1,11 @@
 ---
-title: "Road noise and bird song in a tropical dry forest"
+title: "Road noise and bird vocal activity in a tropical dry forest"
 subtitle: "Analysis report"
 author: "Marcelo Araya-Salas"
 toc: false
 ---
 
-This site contains the analysis of how road noise affects the singing activity of three bird species in the tropical dry forest of Santa Rosa National Park, Guanacaste, Costa Rica. Two sites were recorded at dawn (05:00–08:00) in April 2014: a highway with high traffic and an inner road with low traffic. Each site had five recording points about 300 m apart, with the recorder 50 m from the road and 1.5 m above the ground. Each point was recorded on a different morning, with one 2-min recording every 5 min (347 recordings).
+This site contains the analysis of how road noise affects the vocal activity of three bird species in the tropical dry forest of Santa Rosa National Park, Guanacaste, Costa Rica. Two sites were recorded at dawn (05:00–08:00) in April 2014: a highway with high traffic and an inner road with low traffic. Each site had five recording points about 300 m apart, with the recorder 50 m from the road and 1.5 m above the ground. Each point was recorded on a different morning, with one 2-min recording every 5 min (347 recordings).
 
 The focal species sing in different frequency bands: White-tipped Dove (*Leptotila verreauxi*, ~0.4 kHz), Thicket Tinamou (*Crypturellus cinnamomeus*, ~1.4 kHz) and Yellow-green Vireo (*Vireo flavoviridis*, ~3.6 kHz). Traffic noise is concentrated below 2 kHz, so the two low-frequency species are expected to be more affected.
 
