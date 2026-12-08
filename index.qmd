@@ -12,7 +12,7 @@ The focal species sing in different frequency bands: White-tipped Dove (*Leptoti
 ## Analysis reports
 
 - **[Noise measurement](scripts/noise_measurement.qmd)**: how noise was measured from the recordings (background noise, mean level and traffic noise, in dBFS), how it differs between sites, and traffic counts and sound level meter readings that describe each site
-- **[Statistical analysis](scripts/stats_dawn_focal.qmd)**: song counts per recording modeled with negative binomial regressions, comparing the two sites (Model 2) and relating singing to background noise in each species' band (Model 1) and to traffic noise outside it (Model 1c), with day, point and recording as random effects
+- **[Statistical analysis](scripts/stats_dawn_focal.qmd)**: song counts per recording modeled with negative binomial regressions, comparing the two sites (Model 2) and relating singing to background noise in each species' band (Model 1) and to traffic noise outside it (Model 1b), with day, point and recording as random effects
 
 ## Noise measures
 
@@ -32,9 +32,9 @@ Each measure has a different problem:
 The mean level in the species' own band is a problem mainly for the Yellow-green Vireo, which sings often and loudly within its band: in recordings where it sings more, the mean level goes up because of its own songs, which creates a spurious positive link between noise and singing. The main analysis therefore uses two measures that avoid this:
 
 - **Background noise in the species' band** (Model 1): steady noise that masks the song directly
-- **Traffic noise outside the species' band** (Model 1c): mean level in 0.5–2 kHz for the White-tipped Dove, 0.15–1.2 kHz for the Thicket Tinamou and 0.15–2 kHz for the Yellow-green Vireo
+- **Traffic noise outside the species' band** (Model 1b): mean level in 0.5–2 kHz for the White-tipped Dove, 0.15–1.2 kHz for the Thicket Tinamou and 0.15–2 kHz for the Yellow-green Vireo
 
-In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by possible differences in recorder gain between sites. The model with the mean level in the species' own band (Model 1b) is kept in the statistical analysis as a comparison.
+In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by possible differences in recorder gain between sites.
 
 ## Main results
 
@@ -62,7 +62,7 @@ The model with a different site effect for each species fit better than one with
 :::
 
 ::: {.g-col-12 .g-col-md-7}
-![Effect of noise on the number of songs (posterior medians and 95% credible intervals). Background noise is the 10th percentile of frame levels in each species' band (Model 1); traffic noise is the mean level in a low-frequency band that leaves out each species' band (Model 1c). Frequencies are the species' mean peak frequency.](output/figures/noise_effects.png)
+![Effect of noise on the number of songs (posterior medians and 95% credible intervals). Background noise is the 10th percentile of frame levels in each species' band (Model 1); traffic noise is the mean level in a low-frequency band that leaves out each species' band (Model 1b). Frequencies are the species' mean peak frequency.](output/figures/noise_effects.png)
 :::
 ::::
 
