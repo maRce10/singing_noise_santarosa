@@ -139,7 +139,7 @@ ggplot(dat[, .(cantos = mean(cantos)), by = .(especie, sitio, hora)][, especie :
 
 # Noise in each species' band
 
-Noise levels (dBFS) were measured from the original recordings in the band of each species (see [Noise measurement](noise_measurement.qmd)). Background noise is the 10th percentile of frame levels and the mean level (Leq) is their energy average. Traffic noise is the mean level in a low-frequency band that leaves out each species' band (White-tipped Dove: 0.5–2 kHz, Thicket Tinamou: 0.15–1.2 kHz, Yellow-green Vireo: 0.15–2 kHz), so it does not include the focal species' songs. All are centered within site, so that differences between sites (including small differences in microphone sensitivity between the two recorders) go to the site term.
+Noise levels (dBFS) were measured from the original recordings in the band of each species (see [Noise measurement](noise_measurement.qmd)). Two measures are used: background noise, the 10th percentile of frame levels in the species' band, and traffic noise, the mean level (energy average of frame levels) in a low-frequency band that leaves out each species' band (White-tipped Dove: 0.5–2 kHz, Thicket Tinamou: 0.15–1.2 kHz, Yellow-green Vireo: 0.15–2 kHz), so it does not include the focal species' songs. Both are centered within site, so that differences between sites (including small differences in microphone sensitivity between the two recorders) go to the site term.
 
 ```{r}
 #| eval: !expr has_noise

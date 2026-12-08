@@ -72,20 +72,19 @@ Two sites were recorded: a highway with high traffic and an inner road with low 
 
 # Measurement method
 
-Each 2-min recording is split into short frames of 1024 samples (46 ms, Hann window, 50% overlap), about 5,700 frames per recording, and the sound level in each frequency band is computed for every frame. Energy below 150 Hz (DC offset and wind) is excluded. Two summaries of the frame levels are kept for each band:
+Each 2-min recording is split into short frames of 1024 samples (46 ms, Hann window, 50% overlap), about 5,700 frames per recording, and the sound level in each frequency band is computed for every frame. Energy below 150 Hz (DC offset and wind) is excluded. The frame levels of each band can be summarized in two ways:
 
-- **Background noise (10th percentile)**: the level that only the quietest 10% of the frames fall below. It is the steady noise floor of the recording: insects that call all the time, wind, a distant continuous hum. Short sounds barely change it: if a truck passes for 10 seconds or a bird sings many times, those frames are above the 10th percentile and do not move it.
-- **Mean level (Leq)**: the average energy of all frames. Because it averages energy and not decibels, it is dominated by the loudest moments: a truck passing for a few seconds raises it a lot. It is the measure that captures traffic, but it also includes the birds' own songs.
+- **10th percentile**: the level that only the quietest 10% of the frames fall below. It is the steady noise floor of the recording: insects that call all the time, wind, a distant continuous hum. Short sounds barely change it: if a truck passes for 10 seconds or a bird sings many times, those frames are above the 10th percentile and do not move it.
+- **Mean level (Leq)**: the average energy of all frames. Because it averages energy and not decibels, it is dominated by the loudest moments: a truck passing for a few seconds raises it a lot.
 
-Each measure has a different problem:
+These two summaries are used to measure two things:
 
-| Measure | Advantage | Problem |
-|---|---|---|
-| Background noise in the species' band | Not affected by the birds' songs | Misses intermittent traffic noise |
-| Mean level in the species' band | Captures traffic | Includes the focal species' own songs |
-| Traffic noise: mean level in a low band that leaves out the species' band | Captures traffic without the species' songs | Measures how much traffic there is, not exactly how much the song is masked |
+| Measure | How it is calculated | What it captures | Model |
+|---|---|---|---|
+| **Background noise** | 10th percentile in the species' band | Steady noise that masks the song directly | Model 1 |
+| **Traffic noise** | Mean level in a low band that leaves out the species' band | How much traffic there was during the recording | Model 1b |
 
-The mean level in the species' own band is a problem mainly for the Yellow-green Vireo, which sings often and loudly within its band: in recordings where it sings more, the mean level in its band goes up because of its own songs, which creates a spurious positive link between noise and singing. To avoid this, traffic noise is measured as the mean level in a low-frequency band (where traffic noise is concentrated) that leaves out each species' band (see [Traffic bands](#traffic-bands)). The analysis uses background noise in the species' band (steady noise that masks the song directly) and traffic noise outside the species' band (intermittent road noise).
+Traffic noise is measured outside the species' band (see [Traffic bands](#traffic-bands)) because the mean level within the band also includes the species' own songs: in recordings where a species sings more, the mean level in its band goes up, which would create a spurious positive link between noise and vocal activity. The cost is that traffic noise measures how much traffic there was, not exactly how much the song was masked. Both summaries are also shown for general frequency bands to describe how noise differs between sites.
 
 ```{r}
 # noise levels (dBFS) within frequency bands for a single wave file
