@@ -1,0 +1,42 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Only the website and the current analysis are tracked: everything else
+# (raw data, recordings, earlier analyses, manuscript drafts) stays local.
+/*
+!/.gitignore
+!/.github/
+!/_quarto.yml
+!/index.qmd
+!/styles.css
+!/_figure-download.html
+!/README.md
+!/singing_noise_santarosa.Rproj
+
+# cached code results used to build the website (execute: freeze: auto)
+!/_freeze/
+
+# figures shown on the website
+!/output/
+/output/*
+!/output/figures/
+
+# current analysis only
+!/scripts/
+/scripts/*
+!/scripts/noise_measurement.qmd
+!/scripts/stats_dawn_focal.qmd
+!/scripts/qmd.css
+!/data/
+/data/*
+!/data/processed/
+/data/processed/*
+!/data/processed/main_results_dawn.csv
+!/data/processed/noise_band_levels_dawn_dbfs.csv
+
+# rendered website (built and deployed by .github/workflows/publish.yml)
+/_site/
+/.quarto/
+**/*.quarto_ipynb

@@ -1,0 +1,54 @@
+---
+title: "Road noise and bird song in Santa Rosa"
+subtitle: "Analysis report"
+author: "Marcelo Araya-Salas"
+toc: false
+---
+
+This site contains the analysis of how road noise affects the singing activity of three bird species in the tropical dry forest of Santa Rosa National Park, Guanacaste, Costa Rica. Two sites were recorded at dawn (05:00–08:00) in April 2014: a highway with heavy traffic (BUSY, HW) and an inner road with little traffic (LEASTBUSY, IR). Each site had five recording points about 300 m apart, each recorded on a different morning, with one 2-min recording every 5 min (347 recordings).
+
+The focal species sing in different frequency bands: *Leptotila verreauxi* (~0.4 kHz), *Crypturellus cinnamomeus* (~1.4 kHz) and *Vireo flavoviridis* (~3.6 kHz). Traffic noise is concentrated below 2 kHz, so the two low-frequency species are expected to be more affected.
+
+## Analysis reports
+
+- **[Noise measurement](scripts/noise_measurement.qmd)**: how noise was measured from the recordings in fixed frequency bands and in each species' band (background noise and mean level, in dBFS), how it differs between sites, and traffic counts
+- **[Statistical analysis](scripts/stats_dawn_focal.qmd)**: song counts per recording modeled with negative binomial regressions, comparing the two sites (Model 2) and relating singing to the noise measured in each species' band (Models 1 and 1b), with day, point and recording as random effects
+
+## Noise measures
+
+Recordings are not calibrated, so noise is given in dB relative to full scale (dBFS). Two measures were taken in each frequency band:
+
+| Measure | What it captures | Limitation |
+|---|---|---|
+| Background noise (10th percentile) | Steady noise floor | Misses intermittent noise such as passing vehicles |
+| Mean level (Leq) | Includes passing vehicles | Also includes the focal birds' own songs |
+
+In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by possible differences in recorder gain between sites.
+
+::: {.alert .alert-info}
+## Main results {.unnumbered}
+
+- **The two low-frequency species sing less at the highway, and the high-frequency species sings more.** Compared with the inner road, *C. cinnamomeus* sang 60% less at the highway (ratio 0.40, 95% CI [0.17, 0.88]) and *L. verreauxi* about 40% less, although its interval includes no difference (0.59, [0.26, 1.28]). *V. flavoviridis* sang more than three times as much (3.39, [1.53, 7.85]). The model with a different site effect for each species fit better than one with the same effect for all (difference in expected log predictive density 24.9 ± 7.0).
+- ***L. verreauxi*, the lowest-pitched species, sings less when there is more noise in its band.** This holds for both noise measures: background noise (−0.65, 95% CI [−0.86, −0.44]) and mean level (−0.48, [−0.70, −0.26]), in log songs per standard deviation of noise.
+- ***C. cinnamomeus* tends to sing less with a higher mean noise level in its band** (−0.21, 95% CI [−0.47, 0.04], probability of a negative effect 0.95), but not with background noise.
+- ***V. flavoviridis* sings less when background noise in its band (3–4 kHz) is higher** (−0.93, 95% CI [−1.31, −0.59]). This band is above most traffic noise, so this background noise more likely comes from insects. The mean level in its band is not a valid measure for this species, because it mostly reflects its own songs.
+- **The highway is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher at the highway, as expected from passing vehicles. The background noise, however, was about 4 dB higher at the inner road in every band, which points to a difference in recorder gain or a steady noise source at the inner road. Absolute noise differences between sites can only be interpreted once recorder gain is confirmed.
+- **Site comparisons rest on one highway and one inner road.** Site differences may include other differences between the two places besides traffic. The noise models do not depend on this comparison.
+:::
+
+::: {.figure-gallery}
+![Songs per recording at the highway relative to the inner road for each species (posterior medians and 95% credible intervals, Model 2). Values below 1 mean fewer songs at the highway. Frequencies are the species' mean peak frequency.](output/figures/site_contrast.png)
+
+![Effect of noise in each species' frequency band on the number of songs (posterior medians and 95% credible intervals; Model 1, background noise, and Model 1b, mean level). The open symbol marks the mean level for *V. flavoviridis*, which mostly reflects its own songs and is not a valid measure of noise.](output/figures/noise_effects.png)
+
+![Noise level by frequency band at the inner road and the highway (mean ± 2 SE across recordings). Left: background noise (10th percentile of frame levels). Right: mean level (Leq), which includes passing vehicles.](output/figures/noise_profile.png)
+:::
+
+## Pending
+
+- Distance from the recorders to the road at each site
+- Recorder model and gain at each site, needed to compare absolute noise levels between sites
+
+## Reproducibility
+
+The analysis code is available in the [GitHub repository](https://github.com/maRce10/singing_noise_santarosa). Code results are cached in `_freeze/`, so the website can be rebuilt without rerunning the models or measuring the recordings again.

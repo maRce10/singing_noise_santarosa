@@ -1,0 +1,36 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - scripts/noise_measurement.qmd
+    - scripts/stats_dawn_focal.qmd
+
+execute:
+  freeze: auto
+
+website:
+  title: "Road noise and bird song in Santa Rosa"
+  site-url: https://marce10.github.io/singing_noise_santarosa/
+  repo-url: https://github.com/maRce10/singing_noise_santarosa
+  page-navigation: true
+  navbar:
+    background: "#ffffff"
+    foreground: "#408AB4"
+    left:
+      - href: index.qmd
+        text: Home
+      - href: scripts/noise_measurement.qmd
+        text: Noise measurement
+      - href: scripts/stats_dawn_focal.qmd
+        text: Statistical analysis
+    right:
+      - icon: github
+        href: https://github.com/maRce10/singing_noise_santarosa
+        aria-label: GitHub repository
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    include-after-body: _figure-download.html
