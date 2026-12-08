@@ -1,10 +1,10 @@
 model,especie,measure,est,l95,u95
-M2,White-tipped Dove,high traffic / low traffic,0.590432427286611,0.271370367292457,1.28420754503663
-M2,Thicket Tinamou,high traffic / low traffic,0.398484590883803,0.176808182672605,0.860868743813552
-M2,Yellow-green Vireo,high traffic / low traffic,3.38255831755261,1.54368010848626,7.86036591102698
-M1,White-tipped Dove,Background noise in the species' band,-0.64444715,-0.86212210625,-0.438382009
-M1,Thicket Tinamou,Background noise in the species' band,0.143465775,-0.21743137275,0.5105258115
-M1,Yellow-green Vireo,Background noise in the species' band,-0.93322413,-1.31672360125,-0.576270323749
-M1b,White-tipped Dove,Traffic noise outside the species' band,-0.559263645,-0.84654746575,-0.29722317925
-M1b,Thicket Tinamou,Traffic noise outside the species' band,-0.297101695,-0.53650608925,-0.0783100115
-M1b,Yellow-green Vireo,Traffic noise outside the species' band,0.06861273,-0.107454785,0.2338643285
+site,White-tipped Dove,high traffic / low traffic,0.590432427286611,0.271370367292457,1.28420754503663
+site,Thicket Tinamou,high traffic / low traffic,0.398484590883803,0.176808182672605,0.860868743813552
+site,Yellow-green Vireo,high traffic / low traffic,3.38255831755261,1.54368010848626,7.86036591102698
+background noise,White-tipped Dove,Background noise in the species' band,-0.64444715,-0.86212210625,-0.438382009
+background noise,Thicket Tinamou,Background noise in the species' band,0.143465775,-0.21743137275,0.5105258115
+background noise,Yellow-green Vireo,Background noise in the species' band,-0.93322413,-1.31672360125,-0.576270323749
+traffic noise,White-tipped Dove,Traffic noise outside the species' band,-0.559263645,-0.84654746575,-0.29722317925
+traffic noise,Thicket Tinamou,Traffic noise outside the species' band,-0.297101695,-0.53650608925,-0.0783100115
+traffic noise,Yellow-green Vireo,Traffic noise outside the species' band,0.06861273,-0.107454785,0.2338643285

@@ -12,16 +12,16 @@ The focal species sing in different frequency bands: White-tipped Dove (*Leptoti
 ## Analysis reports
 
 - **[Noise measurement](scripts/noise_measurement.qmd)**: how noise was measured from the recordings (background noise, mean level and traffic noise, in dBFS), how it differs between sites, and traffic counts and sound level meter readings that describe each site
-- **[Statistical analysis](scripts/stats_dawn_focal.qmd)**: song counts per recording modeled with negative binomial regressions, comparing the two sites (Model 2) and relating singing to background noise in each species' band (Model 1) and to traffic noise outside it (Model 1b), with day, point and recording as random effects
+- **[Statistical analysis](scripts/stats_dawn_focal.qmd)**: song counts per recording modeled with negative binomial regressions, comparing the two sites (site model) and relating vocal activity to background noise in each species' band (background noise model) and to traffic noise outside it (traffic noise model), with day, point and recording as random effects
 
 ## Noise measures
 
-Recordings are not calibrated, so noise is given in dB relative to full scale (dBFS). Each 2-min recording was split into short frames (46 ms, about 5,700 per recording) and the sound level in each frequency band was measured in every frame. Two measures of noise were calculated from these frame levels:
+Recordings are not calibrated, so noise is given in decibels relative to full scale (dBFS): the level relative to the loudest signal the recorder can register without clipping, which is 0 dBFS, so all values are negative (−40 dBFS is 40 dB below that maximum). dBFS cannot be converted to sound pressure level (dB SPL) and cannot be compared with sound level meter readings, but because both recorders had the same settings it can be compared among recordings, sites and bands, apart from small differences in microphone sensitivity between the two units. Each 2-min recording was split into short frames (46 ms, about 5,700 per recording) and the sound level in each frequency band was measured in every frame. Two measures of noise were calculated from these frame levels:
 
 | Measure | How it is calculated | What it captures | Why this band |
 |---|---|---|---|
-| **Background noise** (Model 1) | 10th percentile of the frame levels in the species' band (the level that only the quietest 10% of frames fall below) | Steady noise floor: insects calling all the time, wind, distant hum. Short sounds (a passing truck, a bird song) do not move it | The song's own band, so it measures noise that masks the song directly; the birds' songs do not affect it |
-| **Traffic noise** (Model 1b) | Mean level (Leq, the average energy of all frames) in a low band outside the species' band: 0.5–2 kHz (dove), 0.15–1.2 kHz (tinamou), 0.15–2 kHz (vireo) | Intermittent noise from passing vehicles. Averaging energy, not decibels, makes it dominated by the loudest moments | Within the song's band the mean level includes the species' own songs, which would link more singing to more "noise". Cost: it measures how much traffic there was, not exactly how much the song was masked |
+| **Background noise** | 10th percentile of the frame levels in the species' band (the level that only the quietest 10% of frames fall below) | Steady noise floor: insects calling all the time, wind, distant hum. Short sounds (a passing truck, a bird song) do not move it | The song's own band, so it measures noise that masks the song directly; the birds' songs do not affect it |
+| **Traffic noise** | Mean level (Leq, the average energy of all frames) in a low band outside the species' band: 0.5–2 kHz (dove), 0.15–1.2 kHz (tinamou), 0.15–2 kHz (vireo) | Intermittent noise from passing vehicles. Averaging energy, not decibels, makes it dominated by the loudest moments | Within the song's band the mean level includes the species' own songs, which would link more singing to more "noise". Cost: it measures how much traffic there was, not exactly how much the song was masked |
 
 Both are standard summaries in environmental acoustics. The 10th percentile of levels is the level exceeded 90% of the time, called L90, which is the usual measure of background (residual) noise, and Leq is the equivalent continuous sound level ([ISO 1996-1:2016](https://www.iso.org/standard/59765.html)). Both are recommended for describing acoustic habitats in ecology ([Merchant et al. 2015, *Methods in Ecology and Evolution* 6: 257–265](https://doi.org/10.1111/2041-210X.12330)).
 
@@ -39,7 +39,7 @@ The model with a different site effect for each species fit better than one with
 :::
 
 ::: {.g-col-12 .g-col-md-7}
-![Songs per recording with high traffic relative to low traffic for each species (posterior medians and 95% credible intervals, Model 2). Values below 1 mean fewer songs with high traffic. Frequencies are the species' mean peak frequency.](output/figures/site_contrast.png)
+![Songs per recording with high traffic relative to low traffic for each species (posterior medians and 95% credible intervals, site model). Values below 1 mean fewer songs with high traffic. Frequencies are the species' mean peak frequency.](output/figures/site_contrast.png)
 :::
 ::::
 
@@ -53,7 +53,7 @@ The model with a different site effect for each species fit better than one with
 :::
 
 ::: {.g-col-12 .g-col-md-7}
-![Effect of noise on the number of songs (posterior medians and 95% credible intervals). Background noise is the 10th percentile of frame levels in each species' band (Model 1); traffic noise is the mean level in a low-frequency band that leaves out each species' band (Model 1b). Frequencies are the species' mean peak frequency.](output/figures/noise_effects.png)
+![Effect of noise on the number of songs (posterior medians and 95% credible intervals). Background noise is the 10th percentile of frame levels in each species' band (background noise model); traffic noise is the mean level in a low-frequency band that leaves out each species' band (traffic noise model). Frequencies are the species' mean peak frequency.](output/figures/noise_effects.png)
 :::
 ::::
 

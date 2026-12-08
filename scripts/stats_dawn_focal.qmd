@@ -170,7 +170,7 @@ dat[, especie := factor(sp_names[as.character(especie)], levels = sp_names)]
 
 # Regression models
 
-## M2: site effect by species
+## Site model: site effect by species
 
 Does the difference between the site with high traffic and the site with low traffic depend on species frequency? Prediction: stronger negative effect of high traffic on the low-frequency species (White-tipped Dove, Thicket Tinamou) than on the Yellow-green Vireo. Five points per site (one per day), ~300 m apart along each road; site effects still include any other difference between the two roads.
 
@@ -223,7 +223,7 @@ ratios
 conditional_effects(m2_inter, "hora_sc:sitio", conditions = make_conditions(m2_inter, "especie"))
 ```
 
-## M1: background noise in the species' band
+## Background noise model: background noise in the species' band
 
 Does background noise in each species' own frequency band reduce its singing? Noise is centered within site, so the effect is estimated from variation among recordings within each site (hour, day, traffic) and is not affected by differences in microphone sensitivity between the two recorders.
 
@@ -255,7 +255,7 @@ brms_summary(m1, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketT
 conditional_effects(m1, "ruido_banda_sc:especie")
 ```
 
-## M1b: traffic noise outside the species' band
+## Traffic noise model: traffic noise outside the species' band
 
 Mean level in a low-frequency band that leaves out each species' own band. It captures traffic (intermittent, mostly below 2 kHz) without including the focal species' songs. It measures how much traffic noise there is rather than how much the song itself is masked.
 
@@ -297,7 +297,7 @@ dir.create("./output/figures", showWarnings = FALSE, recursive = TRUE)
 sp_lab <- c(Lv = "White-tipped\nDove\n(~0.4 kHz)", Cc = "Thicket\nTinamou\n(~1.4 kHz)", Vf = "Yellow-green\nVireo\n(~3.6 kHz)")
 names(sp_lab) <- sp_names[names(sp_lab)]
 
-# site contrast (M2)
+# site contrast (site model)
 ratios[, especie := factor(especie, levels = sp_names)]
 
 gg_site <- ggplot(ratios, aes(x = especie, y = ratio)) +
@@ -311,7 +311,7 @@ gg_site <- ggplot(ratios, aes(x = especie, y = ratio)) +
 gg_site
 ggsave("./output/figures/site_contrast.png", gg_site, width = 5, height = 4, dpi = 300)
 
-# noise slopes per species (M1: background noise, M1b: traffic noise)
+# noise slopes per species (background noise and traffic noise models)
 slopes <- function(mod, var, label) {
   d <- as_draws_df(mod)
   b <- d[[paste0("b_", var)]]
@@ -340,7 +340,7 @@ gg_noise_eff <- ggplot(sl, aes(x = especie, y = est, color = medida)) +
 gg_noise_eff
 ggsave("./output/figures/noise_effects.png", gg_noise_eff, width = 6, height = 5, dpi = 300)
 
-fwrite(rbind(ratios[, .(model = "M2", especie, measure = "high traffic / low traffic", est = ratio, l95, u95)], sl[, .(model = c("M1", "M1b")[as.integer(medida)], especie, measure = medida, est, l95, u95)]), "./data/processed/main_results_dawn.csv")
+fwrite(rbind(ratios[, .(model = "site", especie, measure = "high traffic / low traffic", est = ratio, l95, u95)], sl[, .(model = c("background noise", "traffic noise")[as.integer(medida)], especie, measure = medida, est, l95, u95)]), "./data/processed/main_results_dawn.csv")
 ```
 
 # Pending questions
