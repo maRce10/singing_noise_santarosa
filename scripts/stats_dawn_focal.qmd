@@ -55,7 +55,7 @@ sketchy::load_packages(packages = c("knitr", "formatR", "brms", "ggplot2", "read
 options(brms.backend = "cmdstanr")
 
 noise_file <- "./data/processed/noise_band_levels_dawn_dbfs.csv"
-traffic_file <- "./data/processed/noise_traffic_bands_dawn_dbfs.csv"
+traffic_file <- "./data/processed/noise_traffic_band_dawn_dbfs.csv"
 has_noise <- file.exists(noise_file)
 
 chains <- cores <- 4
@@ -107,7 +107,7 @@ sp_names <- c(Lv = "White-tipped Dove", Cc = "Thicket Tinamou", Vf = "Yellow-gre
 table(dat$punto, dat$dia) / 3
 ```
 
-Species: White-tipped Dove (*Leptotila verreauxi*, code Lv), Thicket Tinamou (*Crypturellus cinnamomeus*, code Cc; "Tm" in the original files) and Yellow-green Vireo (*Vireo flavoviridis*, code Vf). Codes are used inside the models only.
+Species: White-tipped Dove (*Leptotila verreauxi*, code Lv), Thicket Tinamou (*Crypturellus cinnamomeus*, code Cc; "Tm" in the original files) and Yellow-green Vireo (*Vireo flavoviridis*, code Vf). Codes are used only to read the raw data; the models use the English names.
 
 ## Species frequency bands
 
@@ -139,7 +139,7 @@ ggplot(dat[, .(cantos = mean(cantos)), by = .(especie, sitio, hora)][, especie :
 
 # Noise in each species' band
 
-Noise levels (dBFS) were measured from the original recordings in the band of each species (see [Noise measurement](noise_measurement.qmd)). Two measures are used: background noise (L90, the 10th percentile of frame levels) in the species' band, and traffic noise (Leq, the energy average of frame levels) in a low-frequency band that leaves out each species' band (White-tipped Dove: 0.5–2 kHz, Thicket Tinamou: 0.15–1.2 kHz, Yellow-green Vireo: 0.15–2 kHz), so it does not include the focal species' songs. Both are centered within site, so that differences between sites (including small differences in microphone sensitivity between the two recorders) go to the site term.
+Noise levels (dBFS) were measured from the original recordings (see [Noise measurement](noise_measurement.qmd)). Two measures are used: background noise (L90, the 10th percentile of frame levels) in the species' band, and traffic noise (Leq, the energy average of frame levels) in 0.5–1.2 kHz, the same band for all species, which leaves out the bands of the three focal species, so it does not include their songs and is the same variable for all species. Both are centered within site, so that differences between sites (including small differences in microphone sensitivity between the two recorders) go to the site term.
 
 ```{r}
 #| eval: !expr has_noise
@@ -155,9 +155,9 @@ dat[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
 dat[, ruido_banda_c := ruido_banda - mean(ruido_banda, na.rm = TRUE), by = .(especie, sitio)]
 dat[, ruido_banda_sc := ruido_banda_c / sd(ruido_banda_c, na.rm = TRUE)]
 
-# traffic noise: mean level in a low-frequency band that leaves out each species' band (see Noise measurement)
+# traffic noise: mean level (Leq) in 0.5-1.2 kHz, the same band for all species, outside the three species' bands (see Noise measurement)
 traffic <- fread(traffic_file)
-dat <- merge(dat, traffic[, .(grabacion, especie = sub("traffic_", "", band), trafico = leq_dbfs)], by = c("grabacion", "especie"), all.x = TRUE)
+dat <- merge(dat, traffic[, .(grabacion, trafico = leq_dbfs)], by = "grabacion", all.x = TRUE)
 dat[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
 dat[, trafico_c := trafico - mean(trafico, na.rm = TRUE), by = .(especie, sitio)]
 dat[, trafico_sc := trafico_c / sd(trafico_c, na.rm = TRUE)]
@@ -255,9 +255,9 @@ brms_summary(m1, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketT
 conditional_effects(m1, "ruido_banda_sc:especie")
 ```
 
-## Traffic noise model: traffic noise outside the species' band
+## Traffic noise model: traffic noise in a common low band
 
-Mean level in a low-frequency band that leaves out each species' own band. It captures traffic (intermittent, mostly below 2 kHz) without including the focal species' songs. It measures how much traffic noise there is rather than how much the song itself is masked.
+Mean level (Leq) in 0.5–1.2 kHz, the same band for all species, between the bands of the White-tipped Dove and the Thicket Tinamou and well below the Yellow-green Vireo. It captures traffic (intermittent, mostly below 2 kHz, with tyre/road noise peaking at 0.8–1.2 kHz) without including the focal species' songs, and because it is the same variable for all species its effects can be compared among them. It measures how much traffic noise there is rather than how much the song itself is masked.
 
 ```{r}
 #| eval: !expr has_noise
@@ -269,7 +269,7 @@ m1b <- brm(
   prior = c(prior(normal(0, 2), "b"), prior(normal(0, 3), "Intercept")),
   iter = iter, chains = chains, cores = cores,
   control = list(adapt_delta = 0.99, max_treedepth = 15),
-  file = "./data/processed/m1b_trafico.rds",
+  file = "./data/processed/m1b_trafico_comun.rds",
   file_refit = "on_change"
 )
 ```
@@ -324,7 +324,7 @@ slopes <- function(mod, var, label) {
   }))
 }
 
-sl <- rbind(slopes(m1, "ruido_banda_sc", "Background noise in the species' band"), slopes(m1b, "trafico_sc", "Traffic noise outside the species' band"))
+sl <- rbind(slopes(m1, "ruido_banda_sc", "Background noise in the species' band"), slopes(m1b, "trafico_sc", "Traffic noise (0.5–1.2 kHz)"))
 sl[, medida := factor(medida, levels = unique(medida))]
 sl[, especie := factor(especie, levels = sp_names)]
 

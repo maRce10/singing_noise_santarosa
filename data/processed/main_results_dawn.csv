@@ -5,6 +5,6 @@ site,Yellow-green Vireo,high traffic / low traffic,3.38255831755261,1.5436801084
 background noise,White-tipped Dove,Background noise in the species' band,-0.64444715,-0.86212210625,-0.438382009
 background noise,Thicket Tinamou,Background noise in the species' band,0.143465775,-0.21743137275,0.5105258115
 background noise,Yellow-green Vireo,Background noise in the species' band,-0.93322413,-1.31672360125,-0.576270323749
-traffic noise,White-tipped Dove,Traffic noise outside the species' band,-0.559263645,-0.84654746575,-0.29722317925
-traffic noise,Thicket Tinamou,Traffic noise outside the species' band,-0.297101695,-0.53650608925,-0.0783100115
-traffic noise,Yellow-green Vireo,Traffic noise outside the species' band,0.06861273,-0.107454785,0.2338643285
+traffic noise,White-tipped Dove,Traffic noise (0.5–1.2 kHz),-0.489412795,-0.7638793725,-0.23767572575
+traffic noise,Thicket Tinamou,Traffic noise (0.5–1.2 kHz),-0.238000645,-0.47856064525,-0.0177162175
+traffic noise,Yellow-green Vireo,Traffic noise (0.5–1.2 kHz),0.02423308,-0.14624008175,0.1892584075
