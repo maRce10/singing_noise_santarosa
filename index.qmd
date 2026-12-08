@@ -20,10 +20,12 @@ Recordings are not calibrated, so noise is given in decibels relative to full sc
 
 | Measure | How it is calculated | What it captures | Why this band |
 |---|---|---|---|
-| **Background noise** | 10th percentile of the frame levels in the species' band (the level that only the quietest 10% of frames fall below) | Steady noise floor: insects calling all the time, wind, distant hum. Short sounds (a passing truck, a bird song) do not move it | The song's own band, so it measures noise that masks the song directly; the birds' songs do not affect it |
-| **Traffic noise** | Mean level (Leq, the average energy of all frames) in a low band outside the species' band: 0.5–2 kHz (dove), 0.15–1.2 kHz (tinamou), 0.15–2 kHz (vireo) | Intermittent noise from passing vehicles. Averaging energy, not decibels, makes it dominated by the loudest moments | Within the song's band the mean level includes the species' own songs, which would link more singing to more "noise". Cost: it measures how much traffic there was, not exactly how much the song was masked |
+| **Background noise (L90)** | L90 in the species' band: the 10th percentile of the frame levels (the level that only the quietest 10% of frames fall below) | Steady noise floor: insects calling all the time, wind, distant hum. Short sounds (a passing truck, a bird song) do not move it | The song's own band, so it measures noise that masks the song directly; the birds' songs do not affect it |
+| **Traffic noise (low-frequency Leq)** | Leq (mean level, the average energy of all frames) in a low band outside the species' band: 0.5–2 kHz (dove), 0.15–1.2 kHz (tinamou), 0.15–2 kHz (vireo) | Intermittent noise from passing vehicles. Averaging energy, not decibels, makes it dominated by the loudest moments | Within the song's band the mean level includes the species' own songs, which would link more singing to more "noise". Cost: it measures how much traffic there was, not exactly how much the song was masked |
 
-Both are standard summaries in environmental acoustics. The 10th percentile of levels is the level exceeded 90% of the time, called L90, which is the usual measure of background (residual) noise, and Leq is the equivalent continuous sound level ([ISO 1996-1:2016](https://www.iso.org/standard/59765.html)). Both are recommended for describing acoustic habitats in ecology ([Merchant et al. 2015, *Methods in Ecology and Evolution* 6: 257–265](https://doi.org/10.1111/2041-210X.12330)).
+L90 (the level exceeded 90% of the time, i.e. the 10th percentile of levels) is the standard measure of background (residual) noise, and Leq is the equivalent continuous sound level ([ISO 1996-1:2016](https://www.iso.org/standard/59765.html)). Both are recommended for describing acoustic habitats in ecology ([Merchant et al. 2015, *Methods in Ecology and Evolution* 6: 257–265](https://doi.org/10.1111/2041-210X.12330)).
+
+Road traffic noise is concentrated below about 2 kHz: engine noise dominates the lowest frequencies and tyre/road noise peaks around 0.8–1.2 kHz (Sandberg & Ejsmont 2002, *Tyre/Road Noise Reference Book*, Informex), and the standard road traffic noise spectrum peaks near 1 kHz and drops above 2 kHz (EN 1793-3). This is why low-frequency songs are expected to be the most masked by traffic ([Slabbekoorn & Ripmeester 2008, *Molecular Ecology* 17: 72–83](https://doi.org/10.1111/j.1365-294X.2007.03487.x)). Our recordings agree: the mean level was 7–11 dB higher at the site with high traffic below 2 kHz, about 5 dB higher at 2–4 kHz, about 2.5 dB higher at 4–8 kHz and not higher above 8 kHz. Some traffic noise therefore reaches 2–4 kHz, and the traffic bands capture the low-frequency part where traffic dominates, not all of its energy.
 
 In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by small differences in microphone sensitivity between the two recorders.
 
@@ -53,7 +55,7 @@ The model with a different site effect for each species fit better than one with
 :::
 
 ::: {.g-col-12 .g-col-md-7}
-![Effect of noise on the number of songs (posterior medians and 95% credible intervals). Background noise is the 10th percentile of frame levels in each species' band (background noise model); traffic noise is the mean level in a low-frequency band that leaves out each species' band (traffic noise model). Frequencies are the species' mean peak frequency.](output/figures/noise_effects.png)
+![Effect of noise on the number of songs (posterior medians and 95% credible intervals). Background noise is L90 (10th percentile of frame levels) in each species' band (background noise model); traffic noise is the mean level (Leq) in a low-frequency band that leaves out each species' band (traffic noise model). Frequencies are the species' mean peak frequency.](output/figures/noise_effects.png)
 :::
 ::::
 
@@ -65,7 +67,7 @@ Sound level meter readings taken at the road during the same hours were also 9�
 :::
 
 ::: {.g-col-12 .g-col-md-7}
-![Noise level by frequency band with low and high traffic (mean ± 2 SE across recordings). Left: background noise (10th percentile of frame levels). Right: mean level (Leq), which includes passing vehicles.](output/figures/noise_profile.png)
+![Noise level by frequency band with low and high traffic (mean ± 2 SE across recordings). Left: background noise (L90, 10th percentile of frame levels). Right: mean level (Leq), which includes passing vehicles.](output/figures/noise_profile.png)
 :::
 ::::
 
