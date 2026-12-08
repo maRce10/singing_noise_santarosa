@@ -36,9 +36,9 @@ The mean level in the species' own band is a problem mainly for the Yellow-green
 
 In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by small differences in microphone sensitivity between the two recorders.
 
-## Main results
+::::: {.column-page .results-box}
 
-::::: {.column-page}
+## Main results {.unnumbered}
 
 :::: {.grid .result-row}
 ::: {.g-col-12 .g-col-md-5}

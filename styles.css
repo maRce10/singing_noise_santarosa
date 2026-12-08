@@ -45,3 +45,25 @@
 .result-row img {
     border: 1px solid #eeeeee;
 }
+
+/* main results in a sky blue box */
+.results-box {
+    background-color: #e8f4fc;
+    border: 1px solid #b9dcf2;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem 0.5rem 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.results-box h2 {
+    margin-top: 0;
+    border-bottom: none;
+}
+
+.results-box .result-row {
+    border-top-color: #b9dcf2;
+}
+
+.results-box .result-row img {
+    background-color: #ffffff;
+}
