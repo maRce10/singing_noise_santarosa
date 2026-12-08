@@ -73,6 +73,21 @@ Sound level meter readings taken at the road during the same hours were also 9�
 
 :::::
 
+## Summary of analyses
+
+::: {.column-page}
+| Analysis | Formula | Main results |
+|---|---|---|
+| **Site model** (negative binomial) | <code>songs ~ species * site + s(hour, by = species) + (1 &#124; day) + (1 &#124; point) + (1 &#124; recording)</code> | With high traffic the two low-frequency species sing less and the high-frequency species sings more: Thicket Tinamou 0.40 [0.18, 0.86] (60% fewer songs), White-tipped Dove 0.59 [0.27, 1.28] (about 40% fewer, but the interval includes 1), Yellow-green Vireo 3.38 [1.54, 7.86] (more than three times as many). A different site effect for each species fits better than a shared one (elpd difference 25.4 ± 7.0). Only one site per traffic level |
+| **Background noise model** (negative binomial) | <code>songs ~ species * background_noise + site + s(hour, by = species) + (1 &#124; day) + (1 &#124; point) + (1 &#124; recording)</code> | Background noise is L90 in each species' band, centered within site. White-tipped Dove −0.64 [−0.86, −0.44] and Yellow-green Vireo −0.93 [−1.32, −0.58] sing less with more background noise (in the vireo's band, 3–4 kHz, this noise is probably from insects rather than traffic). Thicket Tinamou 0.14 [−0.22, 0.51], no clear effect |
+| **Traffic noise model** (negative binomial) | <code>songs ~ species * traffic_noise + site + s(hour, by = species) + (1 &#124; day) + (1 &#124; point) + (1 &#124; recording)</code> | Traffic noise is Leq in 0.5–1.2 kHz, the same band for all species, centered within site. White-tipped Dove −0.49 [−0.76, −0.24] and Thicket Tinamou −0.24 [−0.48, −0.02] sing less with more traffic noise; Yellow-green Vireo 0.02 [−0.15, 0.19] is not affected. Traffic affects the low-frequency species more |
+| **Noise by site and band** (Gaussian; [Noise measurement](scripts/noise_measurement.qmd)) | <code>background_noise ~ site * band + s(hour, by = site) + (1 &#124; day) + (1 &#124; point) + (1 &#124; recording)</code> | Background noise (L90) is about 4 dB higher with low traffic at low frequencies and about 2 dB higher above 4 kHz, probably real steady noise (insects, wind), although part could come from microphone sensitivity. The mean level (Leq) is 7–11 dB higher with high traffic below 2 kHz, from passing vehicles |
+:::
+
+Site model values are ratios of songs per recording (high traffic / low traffic); values below 1 mean fewer songs with high traffic. Noise model values are changes in log songs per standard deviation of noise; negative values mean fewer songs with more noise. All intervals are 95% credible intervals.
+
+**In short**: traffic reduces the vocal activity of the two low-frequency species (White-tipped Dove and Thicket Tinamou) but not that of the Yellow-green Vireo, which sings above traffic noise. The vireo does sing less when there is more steady noise in its own band.
+
 ## Reproducibility
 
 The analysis code is available in the [GitHub repository](https://github.com/maRce10/singing_noise_santarosa). Code results are cached in `_freeze/`, so the website can be rebuilt without rerunning the models or measuring the recordings again.
