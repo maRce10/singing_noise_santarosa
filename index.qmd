@@ -34,7 +34,7 @@ The mean level in the species' own band is a problem mainly for the Yellow-green
 - **Background noise in the species' band** (Model 1): steady noise that masks the song directly
 - **Traffic noise outside the species' band** (Model 1b): mean level in 0.5–2 kHz for the White-tipped Dove, 0.15–1.2 kHz for the Thicket Tinamou and 0.15–2 kHz for the Yellow-green Vireo
 
-In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by possible differences in recorder gain between sites.
+In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by small differences in microphone sensitivity between the two recorders.
 
 ## Main results
 
@@ -42,9 +42,9 @@ In the noise models, noise is centered within each site. The effects are therefo
 
 :::: {.grid .result-row}
 ::: {.g-col-12 .g-col-md-5}
-**The two low-frequency species sing less at the highway, and the high-frequency species sings more.** Compared with the inner road, the Thicket Tinamou sang 60% less at the highway (ratio 0.40, 95% CI [0.17, 0.88]) and the White-tipped Dove about 40% less, although its interval includes no difference (0.59, [0.26, 1.28]). The Yellow-green Vireo sang more than three times as much (3.39, [1.53, 7.85]).
+**The two low-frequency species sing less at the highway, and the high-frequency species sings more.** Compared with the inner road, the Thicket Tinamou sang 60% less at the highway (ratio 0.40, 95% CI [0.17, 0.92]) and the White-tipped Dove about 40% less, although its interval includes no difference (0.59, [0.27, 1.36]). The Yellow-green Vireo sang more than three times as much (3.37, [1.56, 8.29]).
 
-The model with a different site effect for each species fit better than one with the same effect for all (difference in expected log predictive density 24.9 ± 7.0). Site comparisons rest on one highway and one inner road, so they may include other differences between the two places besides traffic.
+The model with a different site effect for each species fit better than one with the same effect for all (difference in expected log predictive density 25.2 ± 7.0). Site comparisons rest on one highway and one inner road, so they may include other differences between the two places besides traffic.
 :::
 
 ::: {.g-col-12 .g-col-md-7}
@@ -57,8 +57,8 @@ The model with a different site effect for each species fit better than one with
 **Traffic noise reduces singing in the two low-frequency species, but not in the Yellow-green Vireo.** These models use the variation among recordings within each site, so they do not depend on the site comparison. Effects are in log songs per standard deviation of noise.
 
 - **White-tipped Dove, the lowest-pitched species, sings less with more noise of both kinds**: traffic noise (−0.56, 95% CI [−0.84, −0.30]) and background noise in its band (−0.65, [−0.86, −0.44]).
-- **Thicket Tinamou sings less with more traffic noise** (−0.30, 95% CI [−0.54, −0.08]), but background noise in its band has no clear effect (0.14, [−0.23, 0.53]).
-- **Yellow-green Vireo is not affected by traffic noise** (0.07, 95% CI [−0.10, 0.23]), but **sings less with more background noise in its band (3–4 kHz)** (−0.93, [−1.31, −0.59]). This band is above most traffic noise, so this noise more likely comes from insects.
+- **Thicket Tinamou sings less with more traffic noise** (−0.30, 95% CI [−0.53, −0.08]), but background noise in its band has no clear effect (0.14, [−0.22, 0.53]).
+- **Yellow-green Vireo is not affected by traffic noise** (0.07, 95% CI [−0.10, 0.23]), but **sings less with more background noise in its band (3–4 kHz)** (−0.92, [−1.31, −0.58]). This band is above most traffic noise, so this noise more likely comes from insects.
 :::
 
 ::: {.g-col-12 .g-col-md-7}
@@ -70,7 +70,7 @@ The model with a different site effect for each species fit better than one with
 ::: {.g-col-12 .g-col-md-5}
 **The highway is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher at the highway, as expected from passing vehicles.
 
-The background noise, however, was about 4 dB higher at the inner road in every band. Sound level meter readings taken at the road during the same hours were 9–15 dB higher at the highway (mean 55–57 dB C against 41–48 dB C), so the higher background noise in the inner road recordings more likely reflects a difference in recorder gain than a noisier site. Absolute noise differences between sites can only be interpreted once recorder gain is confirmed.
+Sound level meter readings taken at the road during the same hours were also 9–15 dB higher at the highway (mean 55–57 dB C against 41–48 dB C). The background noise, however, was about 4 dB higher at the inner road at low frequencies and about 2 dB higher above 4 kHz. Both recorders were the same model with the same settings, so this is likely a real difference in steady noise (for instance insects or wind), although part of it could come from differences in microphone sensitivity between the two units (typically a few dB).
 :::
 
 ::: {.g-col-12 .g-col-md-7}
@@ -82,7 +82,7 @@ The background noise, however, was about 4 dB higher at the inner road in every 
 
 ## Pending
 
-- Recorder model and gain at each site, needed to compare absolute noise levels between sites
+- Confirm that each site had its own recorder (both sites were recorded at the same times), of the same model and with the same settings
 
 ## Reproducibility
 

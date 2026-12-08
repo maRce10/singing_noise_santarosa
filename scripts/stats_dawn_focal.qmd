@@ -139,7 +139,7 @@ ggplot(dat[, .(cantos = mean(cantos)), by = .(especie, sitio, hora)][, especie :
 
 # Noise in each species' band
 
-Noise levels (dBFS) were measured from the original recordings in the band of each species (see [Noise measurement](noise_measurement.qmd)). Background noise is the 10th percentile of frame levels and the mean level (Leq) is their energy average. Traffic noise is the mean level in a low-frequency band that leaves out each species' band (White-tipped Dove: 0.5–2 kHz, Thicket Tinamou: 0.15–1.2 kHz, Yellow-green Vireo: 0.15–2 kHz), so it does not include the focal species' songs. All are centered within site, so that differences between sites (including possible differences in recorder gain) go to the site term.
+Noise levels (dBFS) were measured from the original recordings in the band of each species (see [Noise measurement](noise_measurement.qmd)). Background noise is the 10th percentile of frame levels and the mean level (Leq) is their energy average. Traffic noise is the mean level in a low-frequency band that leaves out each species' band (White-tipped Dove: 0.5–2 kHz, Thicket Tinamou: 0.15–1.2 kHz, Yellow-green Vireo: 0.15–2 kHz), so it does not include the focal species' songs. All are centered within site, so that differences between sites (including small differences in microphone sensitivity between the two recorders) go to the site term.
 
 ```{r}
 #| eval: !expr has_noise
@@ -151,7 +151,7 @@ noise[band == "Tm", band := "Cc"]
 dat <- merge(dat, noise[band %in% sp_bands$band, .(grabacion, especie = band, ruido_banda = noise_dbfs)], by = c("grabacion", "especie"), all.x = TRUE)
 dat[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
 
-# within-site centering: site differences (incl. possible recorder gain differences) go to the site term
+# within-site centering: site differences (incl. differences in microphone sensitivity between recorders) go to the site term
 dat[, ruido_banda_c := ruido_banda - mean(ruido_banda, na.rm = TRUE), by = .(especie, sitio)]
 dat[, ruido_banda_sc := ruido_banda_c / sd(ruido_banda_c, na.rm = TRUE)]
 
@@ -161,6 +161,11 @@ dat <- merge(dat, traffic[, .(grabacion, especie = sub("traffic_", "", band), tr
 dat[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
 dat[, trafico_c := trafico - mean(trafico, na.rm = TRUE), by = .(especie, sitio)]
 dat[, trafico_sc := trafico_c / sd(trafico_c, na.rm = TRUE)]
+```
+
+```{r}
+# English species names from here on (also inside the models)
+dat[, especie := factor(sp_names[as.character(especie)], levels = sp_names)]
 ```
 
 # Regression models
@@ -198,7 +203,7 @@ loo::loo_compare(loo(m2_inter), loo(m2_add))
 ```{r}
 #| output: asis
 
-brms_summary(m2_inter, gsub.pattern = "b_", gsub.replacement = "")
+brms_summary(m2_inter, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo "))
 ```
 
 ### Site contrast (BUSY / LEASTBUSY) per species
@@ -213,14 +218,14 @@ ratios <- rbindlist(lapply(levels(dat$especie), function(sp) {
   r <- ep[, nd$especie == sp & nd$sitio == "BUSY"] / ep[, nd$especie == sp & nd$sitio == "LEASTBUSY"]
   data.table(especie = sp, ratio = median(r), l95 = quantile(r, 0.025), u95 = quantile(r, 0.975))
 }))
-ratios[, .(species = sp_names[especie], ratio, l95, u95)]
+ratios
 
 conditional_effects(m2_inter, "hora_sc:sitio", conditions = make_conditions(m2_inter, "especie"))
 ```
 
 ## M1: background noise in the species' band
 
-Does background noise in each species' own frequency band reduce its singing? Noise is centered within site, so the effect is estimated from variation among recordings within each site (hour, day, traffic) and is not affected by possible gain differences between recorders.
+Does background noise in each species' own frequency band reduce its singing? Noise is centered within site, so the effect is estimated from variation among recordings within each site (hour, day, traffic) and is not affected by differences in microphone sensitivity between the two recorders.
 
 ```{r}
 #| eval: !expr has_noise
@@ -241,7 +246,7 @@ m1 <- brm(
 #| eval: !expr has_noise
 #| output: asis
 
-brms_summary(m1, gsub.pattern = "b_", gsub.replacement = "")
+brms_summary(m1, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo "))
 ```
 
 ```{r}
@@ -273,7 +278,7 @@ m1b <- brm(
 #| eval: !expr has_noise
 #| output: asis
 
-brms_summary(m1b, gsub.pattern = "b_", gsub.replacement = "")
+brms_summary(m1b, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo "))
 ```
 
 ```{r}
@@ -290,9 +295,10 @@ conditional_effects(m1b, "trafico_sc:especie")
 dir.create("./output/figures", showWarnings = FALSE, recursive = TRUE)
 
 sp_lab <- c(Lv = "White-tipped\nDove\n(~0.4 kHz)", Cc = "Thicket\nTinamou\n(~1.4 kHz)", Vf = "Yellow-green\nVireo\n(~3.6 kHz)")
+names(sp_lab) <- sp_names[names(sp_lab)]
 
 # site contrast (M2)
-ratios[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
+ratios[, especie := factor(especie, levels = sp_names)]
 
 gg_site <- ggplot(ratios, aes(x = especie, y = ratio)) +
   geom_hline(yintercept = 1, linetype = "dashed", color = "gray50") +
@@ -309,15 +315,18 @@ ggsave("./output/figures/site_contrast.png", gg_site, width = 5, height = 4, dpi
 slopes <- function(mod, var, label) {
   d <- as_draws_df(mod)
   b <- d[[paste0("b_", var)]]
-  rbindlist(lapply(c("Lv", "Cc", "Vf"), function(sp) {
-    s <- if (sp == "Lv") b else b + d[[paste0("b_especie", sp, ":", var)]]
-    data.table(especie = sp, medida = label, est = median(s), l95 = quantile(s, 0.025), u95 = quantile(s, 0.975))
+  # interaction terms follow the order of the species levels (first level is the reference)
+  int_cols <- grep(paste0("^b_especie.*:", var, "$"), names(d), value = TRUE)
+  sps <- levels(dat$especie)
+  rbindlist(lapply(seq_along(sps), function(i) {
+    s <- if (i == 1) b else b + d[[int_cols[i - 1]]]
+    data.table(especie = sps[i], medida = label, est = median(s), l95 = quantile(s, 0.025), u95 = quantile(s, 0.975))
   }))
 }
 
 sl <- rbind(slopes(m1, "ruido_banda_sc", "Background noise in the species' band"), slopes(m1b, "trafico_sc", "Traffic noise outside the species' band"))
 sl[, medida := factor(medida, levels = unique(medida))]
-sl[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
+sl[, especie := factor(especie, levels = sp_names)]
 
 gg_noise_eff <- ggplot(sl, aes(x = especie, y = est, color = medida)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
@@ -336,7 +345,7 @@ fwrite(rbind(ratios[, .(model = "M2", especie, measure = "BUSY/LEASTBUSY", est =
 
 # Pending questions
 
-- Recorder model and gain at each site, needed to compare absolute noise levels between sites
+- Confirm that each site had its own recorder (both sites were recorded at the same times), of the same model and with the same settings
 - Count duration: whole 2-min recording?
 - `SPL_results_Dawn.csv` is normalized per clip (max = 1) and is not used here
 
