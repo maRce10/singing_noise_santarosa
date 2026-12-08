@@ -68,7 +68,7 @@ dir.create("./output/figures", showWarnings = FALSE, recursive = TRUE)
 
 # Recordings
 
-Two sites were recorded: a highway with heavy traffic (BUSY, HW) and an inner road with little traffic (LEASTBUSY, IR). Each site had five recording points about 300 m apart along the road (see `Study site points.kml`). Each point was recorded on a single morning, from 05:00 to 08:00, with one 2-min recording every 5 min (22.05 kHz, 16 bit). Only the left channel is used. Recordings are not calibrated, so levels are given in dB relative to full scale (dBFS): they can be compared among recordings made with the same recorder and gain.
+Two sites were recorded: a highway with heavy traffic (BUSY, HW) and an inner road with little traffic (LEASTBUSY, IR). Each site had five recording points about 300 m apart along the road (see `Study site points.kml`), with the recorder 50 m from the road and 1.5 m above the ground. Each point was recorded on a single morning, from 05:00 to 08:00, with one 2-min recording every 5 min (22.05 kHz, 16 bit). Only the left channel is used. Recordings are not calibrated, so levels are given in dB relative to full scale (dBFS): they can be compared among recordings made with the same recorder and gain.
 
 # Measurement method
 
@@ -274,16 +274,24 @@ ggplot(noise_hour, aes(x = hora, y = leq_dbfs, color = sitio)) +
   theme_classic(base_size = 13)
 ```
 
-# Traffic counts
+# Site context: traffic and sound level
 
-Vehicles were counted during one hour at each site, at 06:00 and 09:00 in the morning and at 15:30 in the afternoon.
+Vehicles were counted during one hour at each site, at 06:00 and 09:00 in the morning and at 15:30 in the afternoon, and sound level was measured with a sound level meter (dB C) at the same times. These measurements were taken at the road, not at the recording points, so they describe each site and are not used as variables in the models.
 
 ```{r}
 cars <- as.data.table(read_excel("./data/raw/Noise&Traffic_Final.xlsx", sheet = "Cars"))
 cars[, hora := format(Time, "%H:%M")]
-cars[, sitio := ifelse(Location == "HW", "BUSY (highway)", "LEASTBUSY (inner road)")]
+cars[, sitio := ifelse(Location == "HW", "Highway (BUSY)", "Inner road (LEASTBUSY)")]
 
-cars[, .(counts = .N, light = round(mean(Light), 1), heavy = round(mean(Heavy), 1)), by = .(sitio, hora)][order(sitio, hora)]
+cars[, .(counts = .N, light_vehicles_per_h = round(mean(Light), 1), heavy_vehicles_per_h = round(mean(Heavy), 1)), by = .(sitio, hora)][order(sitio, hora)]
+```
+
+```{r}
+spl <- as.data.table(read_excel("./data/raw/Noise&Traffic_Final.xlsx", sheet = "Noise"))
+spl[, hora := format(Time, "%H:%M")]
+spl[, sitio := ifelse(Location == "HW", "Highway (BUSY)", "Inner road (LEASTBUSY)")]
+
+spl[, .(measurements = .N, mean_dBC = round(mean(`Average Noise`), 1), max_dBC = round(mean(`Noise Max C`), 1), min_dBC = round(mean(`Noise Min C`), 1)), by = .(sitio, hora)][order(sitio, hora)]
 ```
 
 # Model of background noise (M3)
