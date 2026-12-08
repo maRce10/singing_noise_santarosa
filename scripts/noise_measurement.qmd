@@ -56,6 +56,7 @@ options(brms.backend = "cmdstanr")
 # original dawn recordings (external drive): one folder per point (HW1-5, IR1-5), each point recorded on a different day
 wav_dir <- "/media/m/Untitled/Chicharas-aves_Sta Rosa/DATA_SR-SPRING2014/Dawn tracks"
 noise_file <- "./data/processed/noise_band_levels_dawn_dbfs.csv"
+traffic_file <- "./data/processed/noise_traffic_bands_dawn_dbfs.csv"
 
 has_wavs <- dir.exists(wav_dir) && length(list.files(wav_dir, pattern = "\\.wav$", ignore.case = TRUE, recursive = TRUE)) > 0
 
@@ -71,12 +72,20 @@ Two sites were recorded: a highway with heavy traffic (BUSY, HW) and an inner ro
 
 # Measurement method
 
-For each recording the signal is split into 1024-sample frames (46 ms, Hann window, 50% overlap) and the power in each frequency band is computed for every frame. Two levels are kept per band:
+Each 2-min recording is split into short frames of 1024 samples (46 ms, Hann window, 50% overlap), about 5,700 frames per recording, and the sound level in each frequency band is computed for every frame. Energy below 150 Hz (DC offset and wind) is excluded. Two summaries of the frame levels are kept for each band:
 
-- **Background noise**: the 10th percentile of the frame levels. It reflects the steady noise floor and is barely affected by short sounds, including the focal birds' own songs and passing vehicles
-- **Mean level (Leq)**: the energy average of the frame levels. It includes intermittent sounds such as passing vehicles, but also the birds' songs
+- **Background noise (10th percentile)**: the level that only the quietest 10% of the frames fall below. It is the steady noise floor of the recording: insects that call all the time, wind, a distant continuous hum. Short sounds barely change it: if a truck passes for 10 seconds or a bird sings many times, those frames are above the 10th percentile and do not move it.
+- **Mean level (Leq)**: the average energy of all frames. Because it averages energy and not decibels, it is dominated by the loudest moments: a truck passing for a few seconds raises it a lot. It is the measure that captures traffic, but it also includes the birds' own songs.
 
-Energy below 150 Hz (DC offset and wind) is excluded.
+Each measure has a different problem:
+
+| Measure | Advantage | Problem |
+|---|---|---|
+| Background noise in the species' band | Not affected by the birds' songs | Misses intermittent traffic noise |
+| Mean level in the species' band | Captures traffic | Includes the focal species' own songs |
+| Traffic noise: mean level in a low band that leaves out the species' band | Captures traffic without the species' songs | Measures how much traffic there is, not exactly how much the song is masked |
+
+The mean level in the species' own band is a problem mainly for the Yellow-green Vireo, which sings often and loudly within its band: in recordings where it sings more, the mean level in its band goes up because of its own songs, which creates a spurious positive link between noise and singing. To avoid this, traffic noise is measured as the mean level in a low-frequency band (where traffic noise is concentrated) that leaves out each species' band (see [Traffic bands](#traffic-bands)). The analysis uses background noise in the species' band (steady noise that masks the song directly) and traffic noise outside the species' band (intermittent road noise).
 
 ```{r}
 # noise levels (dBFS) within frequency bands for a single wave file
@@ -157,7 +166,20 @@ all_bands <- rbind(sp_bands[, .(band, from, to)], gen_bands)
 all_bands
 ```
 
-Species: Lv = *Leptotila verreauxi*, Cc = *Crypturellus cinnamomeus*, Vf = *Vireo flavoviridis*.
+## Traffic bands
+
+The mean level (Leq) in a species' own band also includes its songs. To measure traffic noise without the focal species' songs, the mean level is also measured in a low-frequency band (where traffic noise is concentrated) that leaves out each species' band.
+
+```{r}
+traffic_bands <- data.table(
+  band = c("traffic_Lv", "traffic_Cc", "traffic_Vf"),
+  from = c(0.5, 0.15, 0.15),
+  to = c(2, 1.2, 2)
+)
+traffic_bands[, .(band, species = c("White-tipped Dove", "Thicket Tinamou", "Yellow-green Vireo"), from, to)]
+```
+
+Species: White-tipped Dove (*Leptotila verreauxi*, code Lv), Thicket Tinamou (*Crypturellus cinnamomeus*, code Cc) and Yellow-green Vireo (*Vireo flavoviridis*, code Vf).
 
 # Measure all recordings
 
@@ -177,6 +199,17 @@ wavs <- wavs[sub("\\.wav$", "", basename(wavs), ignore.case = TRUE) %in% cnt$gra
 noise <- rbindlist(pbapply::pblapply(wavs, band_levels_dbfs, bands = all_bands, cl = cores))
 noise[, grabacion := sub("\\.wav$", "", sound.files, ignore.case = TRUE)]
 fwrite(noise, noise_file)
+```
+
+```{r}
+#| eval: !expr has_wavs && !file.exists(traffic_file)
+
+wavs <- list.files(wav_dir, pattern = "\\.wav$", ignore.case = TRUE, full.names = TRUE, recursive = TRUE)
+wavs <- wavs[sub("\\.wav$", "", basename(wavs), ignore.case = TRUE) %in% cnt$grabacion]
+
+traffic <- rbindlist(pbapply::pblapply(wavs, band_levels_dbfs, bands = traffic_bands, cl = cores))
+traffic[, grabacion := sub("\\.wav$", "", sound.files, ignore.case = TRUE)]
+fwrite(traffic, traffic_file)
 ```
 
 ```{r}

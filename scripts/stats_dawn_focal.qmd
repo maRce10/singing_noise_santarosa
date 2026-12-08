@@ -55,6 +55,7 @@ sketchy::load_packages(packages = c("knitr", "formatR", "brms", "ggplot2", "read
 options(brms.backend = "cmdstanr")
 
 noise_file <- "./data/processed/noise_band_levels_dawn_dbfs.csv"
+traffic_file <- "./data/processed/noise_traffic_bands_dawn_dbfs.csv"
 has_noise <- file.exists(noise_file)
 
 chains <- cores <- 4
@@ -101,10 +102,12 @@ dat[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
 dat[, dia := factor(dia)]
 dat[, hora_sc := (hora - mean(hora)) / sd(hora)]
 
+sp_names <- c(Lv = "White-tipped Dove", Cc = "Thicket Tinamou", Vf = "Yellow-green Vireo")
+
 table(dat$punto, dat$dia) / 3
 ```
 
-Species: Lv = *Leptotila verreauxi*, Cc = *Crypturellus cinnamomeus* (coded "Tm" in the original files), Vf = *Vireo flavoviridis*.
+Species: White-tipped Dove (*Leptotila verreauxi*, code Lv), Thicket Tinamou (*Crypturellus cinnamomeus*, code Cc; "Tm" in the original files) and Yellow-green Vireo (*Vireo flavoviridis*, code Vf). Codes are used inside the models only.
 
 ## Species frequency bands
 
@@ -117,15 +120,15 @@ ac[sp == "Tm", sp := "Cc"]
 setnames(ac, c("Recording", "sp", "Call", "Delta_time", "Peak_freq", "Freq5", "Freq95", "Bandwidth90"))
 
 sp_bands <- ac[, .(from = min(Freq5) / 1000, to = max(Freq95) / 1000, peak = mean(Peak_freq) / 1000, n_calls = .N), by = .(band = sp)]
-sp_bands
+sp_bands[, .(species = sp_names[band], from, to, peak, n_calls)]
 ```
 
 # Descriptive stats
 
 ```{r}
-dat[, .(recordings = .N, mean_songs = round(mean(cantos), 2), prop_zero = round(mean(cantos == 0), 2)), by = .(especie, sitio)][order(especie, sitio)]
+dat[, .(recordings = .N, mean_songs = round(mean(cantos), 2), prop_zero = round(mean(cantos == 0), 2)), by = .(especie, sitio)][order(especie, sitio)][, especie := sp_names[as.character(especie)]][]
 
-ggplot(dat[, .(cantos = mean(cantos)), by = .(especie, sitio, hora)], aes(x = hora, y = cantos, color = sitio)) +
+ggplot(dat[, .(cantos = mean(cantos)), by = .(especie, sitio, hora)][, especie := factor(sp_names[as.character(especie)], levels = sp_names)], aes(x = hora, y = cantos, color = sitio)) +
   geom_point(alpha = 0.6) +
   geom_smooth(se = FALSE, method = "loess") +
   scale_color_viridis_d(begin = 0.2, end = 0.8) +
@@ -136,7 +139,7 @@ ggplot(dat[, .(cantos = mean(cantos)), by = .(especie, sitio, hora)], aes(x = ho
 
 # Noise in each species' band
 
-Noise levels (dBFS) were measured from the original recordings in the band of each species (see [Noise measurement](noise_measurement.qmd)). Background noise is the 10th percentile of frame levels and the mean level (Leq) is their energy average. Both are centered within site, so that differences between sites (including possible differences in recorder gain) go to the site term.
+Noise levels (dBFS) were measured from the original recordings in the band of each species (see [Noise measurement](noise_measurement.qmd)). Background noise is the 10th percentile of frame levels and the mean level (Leq) is their energy average. Traffic noise is the mean level in a low-frequency band that leaves out each species' band (White-tipped Dove: 0.5–2 kHz, Thicket Tinamou: 0.15–1.2 kHz, Yellow-green Vireo: 0.15–2 kHz), so it does not include the focal species' songs. All are centered within site, so that differences between sites (including possible differences in recorder gain) go to the site term.
 
 ```{r}
 #| eval: !expr has_noise
@@ -153,13 +156,20 @@ dat[, ruido_banda_c := ruido_banda - mean(ruido_banda, na.rm = TRUE), by = .(esp
 dat[, ruido_banda_sc := ruido_banda_c / sd(ruido_banda_c, na.rm = TRUE)]
 dat[, leq_banda_c := leq_banda - mean(leq_banda, na.rm = TRUE), by = .(especie, sitio)]
 dat[, leq_banda_sc := leq_banda_c / sd(leq_banda_c, na.rm = TRUE)]
+
+# traffic noise: mean level in a low-frequency band that leaves out each species' band (see Noise measurement)
+traffic <- fread(traffic_file)
+dat <- merge(dat, traffic[, .(grabacion, especie = sub("traffic_", "", band), trafico = leq_dbfs)], by = c("grabacion", "especie"), all.x = TRUE)
+dat[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
+dat[, trafico_c := trafico - mean(trafico, na.rm = TRUE), by = .(especie, sitio)]
+dat[, trafico_sc := trafico_c / sd(trafico_c, na.rm = TRUE)]
 ```
 
 # Regression models
 
 ## M2: site effect by species
 
-Does the difference between the busy and the least busy site depend on species frequency? Prediction: stronger negative effect of BUSY on the low-frequency species (Lv, Cc) than on Vf. Five points per site (one per day), ~300 m apart along each road; site effects still include any other difference between the two roads.
+Does the difference between the busy and the least busy site depend on species frequency? Prediction: stronger negative effect of BUSY on the low-frequency species (White-tipped Dove, Thicket Tinamou) than on the Yellow-green Vireo. Five points per site (one per day), ~300 m apart along each road; site effects still include any other difference between the two roads.
 
 ```{r}
 m2_inter <- brm(
@@ -205,7 +215,7 @@ ratios <- rbindlist(lapply(levels(dat$especie), function(sp) {
   r <- ep[, nd$especie == sp & nd$sitio == "BUSY"] / ep[, nd$especie == sp & nd$sitio == "LEASTBUSY"]
   data.table(especie = sp, ratio = median(r), l95 = quantile(r, 0.025), u95 = quantile(r, 0.975))
 }))
-ratios
+ratios[, .(species = sp_names[especie], ratio, l95, u95)]
 
 conditional_effects(m2_inter, "hora_sc:sitio", conditions = make_conditions(m2_inter, "especie"))
 ```
@@ -244,7 +254,7 @@ conditional_effects(m1, "ruido_banda_sc:especie")
 
 ### M1b: mean level (Leq) in the species' band
 
-Background noise (10th percentile) misses intermittent noise such as passing vehicles; Leq captures it. Caveat: Leq also includes the focal birds' own songs, which inflates it in recordings with many songs (mostly a problem for Vf, which sings a lot and loudly within its band).
+Background noise (10th percentile) misses intermittent noise such as passing vehicles; Leq captures it. Caveat: Leq also includes the focal birds' own songs, which inflates it in recordings with many songs (mostly a problem for the Yellow-green Vireo, which sings a lot and loudly within its band).
 
 ```{r}
 #| eval: !expr has_noise
@@ -274,6 +284,38 @@ brms_summary(m1b, gsub.pattern = "b_", gsub.replacement = "")
 conditional_effects(m1b, "leq_banda_sc:especie")
 ```
 
+### M1c: traffic noise outside the species' band
+
+Mean level in a low-frequency band that leaves out each species' own band. It captures traffic (intermittent, mostly below 2 kHz) without including the focal species' songs. It measures how much traffic noise there is rather than how much the song itself is masked.
+
+```{r}
+#| eval: !expr has_noise
+
+m1c <- brm(
+  cantos ~ especie * trafico_sc + sitio + s(hora_sc, by = especie) + (1 | dia) + (1 | punto) + (1 | grabacion),
+  data = dat,
+  family = negbinomial(),
+  prior = c(prior(normal(0, 2), "b"), prior(normal(0, 3), "Intercept")),
+  iter = iter, chains = chains, cores = cores,
+  control = list(adapt_delta = 0.99, max_treedepth = 15),
+  file = "./data/processed/m1c_trafico.rds",
+  file_refit = "on_change"
+)
+```
+
+```{r}
+#| eval: !expr has_noise
+#| output: asis
+
+brms_summary(m1c, gsub.pattern = "b_", gsub.replacement = "")
+```
+
+```{r}
+#| eval: !expr has_noise
+
+conditional_effects(m1c, "trafico_sc:especie")
+```
+
 # Summary figures
 
 ```{r}
@@ -281,7 +323,7 @@ conditional_effects(m1b, "leq_banda_sc:especie")
 
 dir.create("./output/figures", showWarnings = FALSE, recursive = TRUE)
 
-sp_lab <- c(Lv = "L. verreauxi\n(~0.4 kHz)", Cc = "C. cinnamomeus\n(~1.4 kHz)", Vf = "V. flavoviridis\n(~3.6 kHz)")
+sp_lab <- c(Lv = "White-tipped\nDove\n(~0.4 kHz)", Cc = "Thicket\nTinamou\n(~1.4 kHz)", Vf = "Yellow-green\nVireo\n(~3.6 kHz)")
 
 # site contrast (M2)
 ratios[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
@@ -307,24 +349,24 @@ slopes <- function(mod, var, label) {
   }))
 }
 
-sl <- rbind(slopes(m1, "ruido_banda_sc", "Background noise"), slopes(m1b, "leq_banda_sc", "Mean level (Leq)"))
-sl[, medida := factor(medida, levels = c("Background noise", "Mean level (Leq)"))]
-sl[, invalid := especie == "Vf" & medida == "Mean level (Leq)"]
+sl <- rbind(slopes(m1, "ruido_banda_sc", "Background noise in the species' band"), slopes(m1c, "trafico_sc", "Traffic noise outside the species' band"), slopes(m1b, "leq_banda_sc", "Mean level in the species' band"))
+sl[, medida := factor(medida, levels = unique(medida))]
+sl[, invalid := especie == "Vf" & grepl("^Mean level", medida)]
 sl[, especie := factor(especie, levels = c("Lv", "Cc", "Vf"))]
 
-gg_noise_eff <- ggplot(sl, aes(x = especie, y = est, color = medida, shape = invalid)) +
+gg_noise_eff <- ggplot(sl[!grepl("^Mean level", medida)], aes(x = especie, y = est, color = medida)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray50") +
   geom_pointrange(aes(ymin = l95, ymax = u95), position = position_dodge(width = 0.4), size = 0.7) +
   scale_color_viridis_d(begin = 0.2, end = 0.7, name = "Noise measure") +
-  scale_shape_manual(values = c(16, 1), guide = "none") +
   scale_x_discrete(labels = sp_lab) +
-  labs(x = NULL, y = "Effect of noise in the species' band\n(log songs per SD of noise)") +
-  theme_classic(base_size = 13)
+  labs(x = NULL, y = "Effect of noise\n(log songs per SD of noise)") +
+  theme_classic(base_size = 13) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
 
 gg_noise_eff
-ggsave("./output/figures/noise_effects.png", gg_noise_eff, width = 7, height = 4, dpi = 300)
+ggsave("./output/figures/noise_effects.png", gg_noise_eff, width = 6, height = 5, dpi = 300)
 
-fwrite(rbind(ratios[, .(model = "M2", especie, measure = "BUSY/LEASTBUSY", est = ratio, l95, u95)], sl[, .(model = ifelse(medida == "Background noise", "M1", "M1b"), especie, measure = medida, est, l95, u95)]), "./data/processed/main_results_dawn.csv")
+fwrite(rbind(ratios[, .(model = "M2", especie, measure = "BUSY/LEASTBUSY", est = ratio, l95, u95)], sl[, .(model = c("M1", "M1c", "M1b")[as.integer(medida)], especie, measure = medida, est, l95, u95)]), "./data/processed/main_results_dawn.csv")
 ```
 
 # Pending questions
@@ -333,7 +375,7 @@ fwrite(rbind(ratios[, .(model = "M2", especie, measure = "BUSY/LEASTBUSY", est =
 - Distance of the recorders to the road at each site
 - Count duration: whole 2-min recording?
 - `SPL_results_Dawn.csv` is normalized per clip (max = 1) and is not used here
-- Vf: the mean level (Leq) in its band includes its own songs, so M1b is not valid for Vf
+- Yellow-green Vireo: the mean level (Leq) in its band includes its own songs, so M1b is not valid for this species (M1c is used instead to measure traffic noise)
 
 ::: {.alert .alert-success}
 
