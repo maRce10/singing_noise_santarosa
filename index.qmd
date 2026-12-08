@@ -25,24 +25,49 @@ Recordings are not calibrated, so noise is given in dB relative to full scale (d
 
 In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by possible differences in recorder gain between sites.
 
-::: {.alert .alert-info}
-## Main results {.unnumbered}
+## Main results
 
-- **The two low-frequency species sing less at the highway, and the high-frequency species sings more.** Compared with the inner road, *C. cinnamomeus* sang 60% less at the highway (ratio 0.40, 95% CI [0.17, 0.88]) and *L. verreauxi* about 40% less, although its interval includes no difference (0.59, [0.26, 1.28]). *V. flavoviridis* sang more than three times as much (3.39, [1.53, 7.85]). The model with a different site effect for each species fit better than one with the same effect for all (difference in expected log predictive density 24.9 ± 7.0).
-- ***L. verreauxi*, the lowest-pitched species, sings less when there is more noise in its band.** This holds for both noise measures: background noise (−0.65, 95% CI [−0.86, −0.44]) and mean level (−0.48, [−0.70, −0.26]), in log songs per standard deviation of noise.
-- ***C. cinnamomeus* tends to sing less with a higher mean noise level in its band** (−0.21, 95% CI [−0.47, 0.04], probability of a negative effect 0.95), but not with background noise.
-- ***V. flavoviridis* sings less when background noise in its band (3–4 kHz) is higher** (−0.93, 95% CI [−1.31, −0.59]). This band is above most traffic noise, so this background noise more likely comes from insects. The mean level in its band is not a valid measure for this species, because it mostly reflects its own songs.
-- **The highway is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher at the highway, as expected from passing vehicles. The background noise, however, was about 4 dB higher at the inner road in every band, which points to a difference in recorder gain or a steady noise source at the inner road. Absolute noise differences between sites can only be interpreted once recorder gain is confirmed.
-- **Site comparisons rest on one highway and one inner road.** Site differences may include other differences between the two places besides traffic. The noise models do not depend on this comparison.
+::::: {.column-page}
+
+:::: {.grid .result-row}
+::: {.g-col-12 .g-col-md-5}
+**The two low-frequency species sing less at the highway, and the high-frequency species sings more.** Compared with the inner road, *C. cinnamomeus* sang 60% less at the highway (ratio 0.40, 95% CI [0.17, 0.88]) and *L. verreauxi* about 40% less, although its interval includes no difference (0.59, [0.26, 1.28]). *V. flavoviridis* sang more than three times as much (3.39, [1.53, 7.85]).
+
+The model with a different site effect for each species fit better than one with the same effect for all (difference in expected log predictive density 24.9 ± 7.0). Site comparisons rest on one highway and one inner road, so they may include other differences between the two places besides traffic.
 :::
 
-::: {.figure-gallery}
+::: {.g-col-12 .g-col-md-7}
 ![Songs per recording at the highway relative to the inner road for each species (posterior medians and 95% credible intervals, Model 2). Values below 1 mean fewer songs at the highway. Frequencies are the species' mean peak frequency.](output/figures/site_contrast.png)
+:::
+::::
 
+:::: {.grid .result-row}
+::: {.g-col-12 .g-col-md-5}
+**Singing drops with noise in each species' own frequency band.** These models use the variation among recordings within each site, so they do not depend on the site comparison.
+
+- ***L. verreauxi*, the lowest-pitched species, sings less with more noise in its band**, with both noise measures: background noise (−0.65, 95% CI [−0.86, −0.44]) and mean level (−0.48, [−0.70, −0.26]), in log songs per standard deviation of noise.
+- ***C. cinnamomeus* tends to sing less with a higher mean level in its band** (−0.21, 95% CI [−0.47, 0.04], probability of a negative effect 0.95), but not with background noise.
+- ***V. flavoviridis* sings less with more background noise in its band (3–4 kHz)** (−0.93, 95% CI [−1.31, −0.59]). This band is above most traffic noise, so this noise more likely comes from insects. The mean level is not valid for this species, because it mostly reflects its own songs.
+:::
+
+::: {.g-col-12 .g-col-md-7}
 ![Effect of noise in each species' frequency band on the number of songs (posterior medians and 95% credible intervals; Model 1, background noise, and Model 1b, mean level). The open symbol marks the mean level for *V. flavoviridis*, which mostly reflects its own songs and is not a valid measure of noise.](output/figures/noise_effects.png)
+:::
+::::
 
+:::: {.grid .result-row}
+::: {.g-col-12 .g-col-md-5}
+**The highway is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher at the highway, as expected from passing vehicles.
+
+The background noise, however, was about 4 dB higher at the inner road in every band, which points to a difference in recorder gain or a steady noise source at the inner road. Absolute noise differences between sites can only be interpreted once recorder gain is confirmed.
+:::
+
+::: {.g-col-12 .g-col-md-7}
 ![Noise level by frequency band at the inner road and the highway (mean ± 2 SE across recordings). Left: background noise (10th percentile of frame levels). Right: mean level (Leq), which includes passing vehicles.](output/figures/noise_profile.png)
 :::
+::::
+
+:::::
 
 ## Pending
 

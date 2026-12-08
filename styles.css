@@ -33,3 +33,15 @@
 .figure-gallery img {
     border: 1px solid #eeeeee;
 }
+
+/* main results: text next to its figure */
+.result-row {
+    align-items: center;
+    border-top: 1px solid #e5e5e5;
+    padding-top: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.result-row img {
+    border: 1px solid #eeeeee;
+}
