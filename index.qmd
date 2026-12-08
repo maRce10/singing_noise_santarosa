@@ -16,23 +16,19 @@ The focal species sing in different frequency bands: White-tipped Dove (*Leptoti
 
 ## Noise measures
 
-Recordings are not calibrated, so noise is given in dB relative to full scale (dBFS). Each 2-min recording was split into short frames (46 ms, about 5,700 per recording) and the sound level in each frequency band was measured in every frame. The frame levels were then summarized in two ways:
+Recordings are not calibrated, so noise is given in dB relative to full scale (dBFS). Each 2-min recording was split into short frames (46 ms, about 5,700 per recording) and the sound level in each frequency band was measured in every frame. The frame levels of a recording can be summarized in two ways:
 
-- **Background noise (10th percentile)**: the level that only the quietest 10% of the frames fall below. It is the steady noise floor: insects that call all the time, wind, a distant continuous hum. Short sounds barely change it: if a truck passes for 10 seconds or a bird sings many times, those frames are above the 10th percentile and do not move it.
-- **Mean level (Leq)**: the average energy of all frames. Because it averages energy and not decibels, it is dominated by the loudest moments, so a truck passing for a few seconds raises it a lot. It captures traffic, but it also includes the birds' own songs.
+- **10th percentile**: the level that only the quietest 10% of the frames fall below. It reflects steady noise (insects that call all the time, wind, a distant continuous hum). Short sounds, such as a passing truck or a bird song, do not change it.
+- **Mean level (Leq)**: the average energy of all frames. It is dominated by the loudest moments, so it reflects intermittent sounds such as passing vehicles.
 
-Each measure has a different problem:
+We used these two summaries to measure two things:
 
-| Measure | Advantage | Problem |
-|---|---|---|
-| Background noise in the species' band | Not affected by the birds' songs | Misses intermittent traffic noise |
-| Mean level in the species' band | Captures traffic | Includes the focal species' own songs |
-| **Traffic noise**: mean level in a low band that leaves out the species' band | Captures traffic without the species' songs | Measures how much traffic there is, not exactly how much the song is masked |
+| Measure | How it is calculated | What it captures | Model |
+|---|---|---|---|
+| **Background noise** | 10th percentile in the species' band | Steady noise that masks the song directly | Model 1 |
+| **Traffic noise** | Mean level in a low band that leaves out the species' band | How much traffic there was during the recording | Model 1b |
 
-The mean level in the species' own band is a problem mainly for the Yellow-green Vireo, which sings often and loudly within its band: in recordings where it sings more, the mean level goes up because of its own songs, which creates a spurious positive link between noise and singing. The main analysis therefore uses two measures that avoid this:
-
-- **Background noise in the species' band** (Model 1): steady noise that masks the song directly
-- **Traffic noise outside the species' band** (Model 1b): mean level in 0.5–2 kHz for the White-tipped Dove, 0.15–1.2 kHz for the Thicket Tinamou and 0.15–2 kHz for the Yellow-green Vireo
+The low bands are 0.5–2 kHz for the White-tipped Dove, 0.15–1.2 kHz for the Thicket Tinamou and 0.15–2 kHz for the Yellow-green Vireo. Traffic noise is measured outside the species' band because the mean level within the band also includes the species' own songs: in recordings where a species sings more, the mean level in its band goes up, which would create a spurious positive link between noise and vocal activity. The cost is that traffic noise measures how much traffic there was, not exactly how much the song was masked.
 
 In the noise models, noise is centered within each site. The effects are therefore estimated from variation among recordings within a site (hour, day, traffic), and are not affected by small differences in microphone sensitivity between the two recorders.
 
