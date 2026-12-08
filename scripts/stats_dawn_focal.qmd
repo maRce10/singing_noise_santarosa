@@ -74,6 +74,20 @@ brms_summary <- function(...) {
   )
 }
 
+# conditional effect of a noise variable for each species, in the style of the other figures
+ce_plot_noise <- function(mod, var, xlab) {
+  ce <- as.data.table(conditional_effects(mod, paste0(var, ":especie"))[[1]])
+  ce[, especie := factor(especie, levels = sp_names)]
+  ggplot(ce, aes(x = .data[[var]], y = estimate__, color = especie, fill = especie)) +
+    geom_ribbon(aes(ymin = lower__, ymax = upper__), alpha = 0.2, color = NA) +
+    geom_line(linewidth = 1) +
+    scale_color_viridis_d(begin = 0.2, end = 0.75, guide = "none") +
+    scale_fill_viridis_d(begin = 0.2, end = 0.75, guide = "none") +
+    facet_wrap(~especie, scales = "free_y") +
+    labs(x = xlab, y = "Songs per recording") +
+    theme_classic(base_size = 13) +
+    theme(strip.background = element_blank(), strip.text = element_text(face = "bold"))
+}
 ```
 
 # Read and format data
@@ -174,6 +188,14 @@ dat[, especie := factor(sp_names[as.character(especie)], levels = sp_names)]
 
 Does the difference between the site with high traffic and the site with low traffic depend on species frequency? Prediction: stronger negative effect of high traffic on the low-frequency species (White-tipped Dove, Thicket Tinamou) than on the Yellow-green Vireo. Five points per site (one per day), ~300 m apart along each road; site effects still include any other difference between the two roads.
 
+- **Response**: number of songs per recording (negative binomial)
+- **Formula**: `songs ~ species * site + s(hour, by = species) + (1 | day) + (1 | point) + (1 | recording)`
+- **Predictors**: species, site (low traffic, high traffic) and their interaction, so that each species has its own site effect, and a smooth of hour for each species, because singing changes through the morning
+- **Random effects**: intercepts for day, recording point and recording (one per row, which absorbs extra variation between recordings)
+- **Priors**: `normal(0, 2)` on the fixed effects and `normal(0, 3)` on the intercept (log scale)
+- Variable names in the code: `cantos` = songs, `especie` = species, `sitio` = site, `hora_sc` = hour (standardized), `ruido_banda_sc` = background noise, `trafico_sc` = traffic noise (both centered within site and divided by their SD), `dia` = day, `punto` = point, `grabacion` = recording
+- Compared with LOO against an additive model in which all species share the same site effect (`songs ~ species + site + ...`)
+
 ```{r}
 m2_inter <- brm(
   cantos ~ especie * sitio + s(hora_sc, by = especie) + (1 | dia) + (1 | punto) + (1 | grabacion),
@@ -203,7 +225,7 @@ loo::loo_compare(loo(m2_inter), loo(m2_add))
 ```{r}
 #| output: asis
 
-brms_summary(m2_inter, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic"))
+brms_summary(m2_inter, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic", "ruido_banda_sc", "trafico_sc", " :"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic", "background noise", "traffic noise", " x "))
 ```
 
 ### Site contrast (high traffic / low traffic) per species
@@ -220,12 +242,31 @@ ratios <- rbindlist(lapply(levels(dat$especie), function(sp) {
 }))
 ratios
 
-conditional_effects(m2_inter, "hora_sc:sitio", conditions = make_conditions(m2_inter, "especie"))
+ce_site <- as.data.table(conditional_effects(m2_inter, "hora_sc:sitio", conditions = make_conditions(m2_inter, "especie"))[[1]])
+ce_site[, hora := hora_sc * sd(dat$hora) + mean(dat$hora)]
+ce_site[, especie := factor(especie, levels = sp_names)]
+
+ggplot(ce_site, aes(x = hora, y = estimate__, color = sitio, fill = sitio)) +
+  geom_ribbon(aes(ymin = lower__, ymax = upper__), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 1) +
+  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site") +
+  scale_fill_viridis_d(begin = 0.2, end = 0.75, name = "Site") +
+  facet_wrap(~especie, scales = "free_y") +
+  labs(x = "Hour", y = "Songs per recording") +
+  theme_classic(base_size = 13) +
+  theme(strip.background = element_blank(), strip.text = element_text(face = "bold"))
 ```
 
 ## Background noise model: background noise in the species' band
 
 Does background noise in each species' own frequency band reduce its singing? Noise is centered within site, so the effect is estimated from variation among recordings within each site (hour, day, traffic) and is not affected by differences in microphone sensitivity between the two recorders.
+
+- **Response**: number of songs per recording (negative binomial)
+- **Formula**: `songs ~ species * background_noise + site + s(hour, by = species) + (1 | day) + (1 | point) + (1 | recording)`
+- **Predictors**: background noise (L90) in the species' band, centered within site and scaled, with a separate slope for each species (species x noise interaction); site, so that the noise effect is estimated within sites; and a smooth of hour for each species
+- **Random effects**: intercepts for day, recording point and recording (one per row, which absorbs extra variation between recordings)
+- **Priors**: `normal(0, 2)` on the fixed effects and `normal(0, 3)` on the intercept (log scale)
+- Variable names in the code: `cantos` = songs, `especie` = species, `sitio` = site, `hora_sc` = hour (standardized), `ruido_banda_sc` = background noise, `trafico_sc` = traffic noise (both centered within site and divided by their SD), `dia` = day, `punto` = point, `grabacion` = recording
 
 ```{r}
 #| eval: !expr has_noise
@@ -246,18 +287,25 @@ m1 <- brm(
 #| eval: !expr has_noise
 #| output: asis
 
-brms_summary(m1, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic"))
+brms_summary(m1, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic", "ruido_banda_sc", "trafico_sc", " :"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic", "background noise", "traffic noise", " x "))
 ```
 
 ```{r}
 #| eval: !expr has_noise
 
-conditional_effects(m1, "ruido_banda_sc:especie")
+ce_plot_noise(m1, "ruido_banda_sc", "Background noise in the species' band\n(SD, centered within site)")
 ```
 
 ## Traffic noise model: traffic noise in a common low band
 
 Mean level (Leq) in 0.5–1.2 kHz, the same band for all species, between the bands of the White-tipped Dove and the Thicket Tinamou and well below the Yellow-green Vireo. It captures traffic (intermittent, mostly below 2 kHz, with tyre/road noise peaking at 0.8–1.2 kHz) without including the focal species' songs, and because it is the same variable for all species its effects can be compared among them. It measures how much traffic noise there is rather than how much the song itself is masked.
+
+- **Response**: number of songs per recording (negative binomial)
+- **Formula**: `songs ~ species * traffic_noise + site + s(hour, by = species) + (1 | day) + (1 | point) + (1 | recording)`
+- **Predictors**: traffic noise (Leq in 0.5–1.2 kHz), centered within site and scaled, with a separate slope for each species (species x noise interaction); site, so that the noise effect is estimated within sites; and a smooth of hour for each species
+- **Random effects**: intercepts for day, recording point and recording (one per row, which absorbs extra variation between recordings)
+- **Priors**: `normal(0, 2)` on the fixed effects and `normal(0, 3)` on the intercept (log scale)
+- Variable names in the code: `cantos` = songs, `especie` = species, `sitio` = site, `hora_sc` = hour (standardized), `ruido_banda_sc` = background noise, `trafico_sc` = traffic noise (both centered within site and divided by their SD), `dia` = day, `punto` = point, `grabacion` = recording
 
 ```{r}
 #| eval: !expr has_noise
@@ -278,13 +326,13 @@ m1b <- brm(
 #| eval: !expr has_noise
 #| output: asis
 
-brms_summary(m1b, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic"))
+brms_summary(m1b, gsub.pattern = c("b_", "especie", "WhiteMtippedDove", "ThicketTinamou", "YellowMgreenVireo", "sitiohightraffic", "ruido_banda_sc", "trafico_sc", " :"), gsub.replacement = c("", "", "White-tipped Dove ", "Thicket Tinamou ", "Yellow-green Vireo ", "high traffic", "background noise", "traffic noise", " x "))
 ```
 
 ```{r}
 #| eval: !expr has_noise
 
-conditional_effects(m1b, "trafico_sc:especie")
+ce_plot_noise(m1b, "trafico_sc", "Traffic noise, 0.5–1.2 kHz\n(SD, centered within site)")
 ```
 
 # Summary figures
