@@ -1,4 +1,4 @@
-# Road noise and bird song in Santa Rosa
+# Road noise and bird song in a tropical dry forest
 
 [![Website](https://img.shields.io/badge/website-analysis%20report-408AB4)](https://marce10.github.io/singing_noise_santarosa/)
 [![Publish website](https://github.com/maRce10/singing_noise_santarosa/actions/workflows/publish.yml/badge.svg)](https://github.com/maRce10/singing_noise_santarosa/actions/workflows/publish.yml)
