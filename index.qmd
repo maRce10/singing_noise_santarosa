@@ -70,7 +70,7 @@ The model with a different site effect for each species fit better than one with
 ::: {.g-col-12 .g-col-md-5}
 **The highway is louder at low frequencies, but only in mean level.** Below 2 kHz the mean level was 7–11 dB higher at the highway, as expected from passing vehicles.
 
-The background noise, however, was about 4 dB higher at the inner road in every band, which points to a difference in recorder gain or a steady noise source at the inner road. Absolute noise differences between sites can only be interpreted once recorder gain is confirmed.
+The background noise, however, was about 4 dB higher at the inner road in every band. Sound level meter readings taken at the road during the same hours were 9–15 dB higher at the highway (mean 55–57 dB C against 41–48 dB C), so the higher background noise in the inner road recordings more likely reflects a difference in recorder gain than a noisier site. Absolute noise differences between sites can only be interpreted once recorder gain is confirmed.
 :::
 
 ::: {.g-col-12 .g-col-md-7}

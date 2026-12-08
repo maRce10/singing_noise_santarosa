@@ -287,11 +287,12 @@ cars[, .(counts = .N, light_vehicles_per_h = round(mean(Light), 1), heavy_vehicl
 ```
 
 ```{r}
-spl <- as.data.table(read_excel("./data/raw/Noise&Traffic_Final.xlsx", sheet = "Noise"))
+spl <- as.data.table(read_excel("./data/raw/Noise&Traffic_Final.xlsx", sheet = "Noise", na = c("", ".")))
+spl <- spl[!is.na(`Average Noise`)]
 spl[, hora := format(Time, "%H:%M")]
 spl[, sitio := ifelse(Location == "HW", "Highway (BUSY)", "Inner road (LEASTBUSY)")]
 
-spl[, .(measurements = .N, mean_dBC = round(mean(`Average Noise`), 1), max_dBC = round(mean(`Noise Max C`), 1), min_dBC = round(mean(`Noise Min C`), 1)), by = .(sitio, hora)][order(sitio, hora)]
+spl[, .(measurements = .N, mean_dBC = round(mean(as.numeric(`Average Noise`)), 1), max_dBC = round(mean(as.numeric(`Noise Max C`), na.rm = TRUE), 1), min_dBC = round(mean(as.numeric(`Noise Min C`), na.rm = TRUE), 1)), by = .(sitio, hora)][order(sitio, hora)]
 ```
 
 # Model of background noise (M3)
