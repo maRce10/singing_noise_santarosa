@@ -101,6 +101,41 @@ pairs[, ratio := `traffic noise` / `no noise`]
 pairs[, .(pairs = .N, median_ratio = round(median(ratio), 2), shorter_with_noise = sum(ratio < 1)), by = especie][order(-pairs)]
 ```
 
+## Paired durations
+
+Song duration relative to the mean duration of each species (all its rows with songs), with and without traffic noise. Lines join the two values from the same recording and species; values are on a log scale, so equal distances above and below 1 are equal proportional changes.
+
+```{r}
+common <- c("Crypturellus cinnamomeus" = "Thicket Tinamou", "Leptotila verreauxi" = "White-tipped Dove", "Vireo flavoviridis" = "Yellow-green Vireo", "Chiroxiphia linearis" = "Long-tailed Manakin")
+
+sp_mean <- dur[, .(mean_dur = mean(duracion)), by = especie]
+pl <- melt(pairs, id.vars = c("grabacion", "especie"), measure.vars = c("no noise", "traffic noise"), variable.name = "noise", value.name = "duracion")
+pl[, noise := factor(ifelse(noise == "no noise", "none", "traffic"), levels = c("none", "traffic"))]
+pl <- merge(pl, sp_mean, by = "especie")
+pl[, rel_dur := duracion / mean_dur]
+pl[, shorter := factor(ifelse(pairs[match(paste(pl$grabacion, pl$especie), paste(grabacion, especie)), ratio] < 1, "shorter with traffic noise", "longer or equal"), levels = c("shorter with traffic noise", "longer or equal"))]
+
+n_pairs <- pairs[, .N, by = especie]
+pl[, panel := ifelse(especie %in% n_pairs[N >= 5, especie], common[especie], "Other species")]
+pl[, panel := factor(panel, levels = c(common[c("Crypturellus cinnamomeus", "Leptotila verreauxi", "Chiroxiphia linearis", "Vireo flavoviridis")], "Other species"))]
+pl[, panel_lab := paste0(panel, "\n(", uniqueN(paste(grabacion, especie)), " pairs)"), by = panel]
+pl[, panel_lab := factor(panel_lab, levels = unique(panel_lab[order(panel)]))]
+
+gg_pairs <- ggplot(pl, aes(x = noise, y = rel_dur, group = paste(grabacion, especie))) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "gray50") +
+  geom_line(aes(color = shorter), alpha = 0.7) +
+  geom_point(aes(color = shorter), size = 1.5) +
+  scale_color_viridis_d(begin = 0.2, end = 0.75, name = NULL) +
+  scale_y_log10() +
+  facet_wrap(~panel_lab, nrow = 1) +
+  labs(x = "Noise", y = "Song duration relative\nto the species mean") +
+  theme_classic(base_size = 13) +
+  theme(strip.background = element_blank(), strip.text = element_text(face = "bold", size = 11), legend.position = "bottom")
+
+gg_pairs
+ggsave("./output/figures/song_duration_pairs.png", gg_pairs, width = 10, height = 4.5, dpi = 300)
+```
+
 # Model
 
 - **Response**: mean song duration (s) of a species in a part of a recording (log-normal)
@@ -148,7 +183,6 @@ dur_ratio <- rbind(data.table(group = "All species", ratio = median(exp(b)), l95
 dur_ratio[, n_pairs := c(nrow(pairs), pairs[, .N, by = especie][match(sp_keep, especie), N])]
 dur_ratio
 
-common <- c("Crypturellus cinnamomeus" = "Thicket Tinamou", "Leptotila verreauxi" = "White-tipped Dove", "Vireo flavoviridis" = "Yellow-green Vireo", "Chiroxiphia linearis" = "Long-tailed Manakin")
 dur_ratio[group %in% names(common), group := common[group]]
 dur_ratio[, group := factor(group, levels = rev(group))]
 

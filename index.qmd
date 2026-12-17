@@ -76,6 +76,8 @@ Sound level meter readings taken at the road during the same hours were also 9â€
 ::: {.g-col-12 .g-col-md-5}
 **Songs tend to be shorter when they overlap with traffic noise.** Within the same recording and species, songs during traffic noise were about 11% shorter than songs with no noise (ratio 0.89, 95% CI [0.81, 1.03]; 27 species, 65 recording-species combinations with songs in both conditions). The interval for all species slightly includes no difference, but the four species with the most data all had shorter songs with traffic noise, with intervals excluding no difference in three of them: Thicket Tinamou 0.87 [0.78, 0.96], White-tipped Dove 0.87 [0.77, 1.01], Long-tailed Manakin 0.85 [0.72, 0.96] and Yellow-green Vireo 0.85 [0.75, 0.95].
 
+In 46 of the 65 recording-species combinations the songs were shorter with traffic noise (see the [paired durations](scripts/song_duration.qmd#paired-durations)).
+
 These data come from an earlier annotation of all species in the recordings. Cicada noise could not be analysed, because no songs were recorded during it in any recording.
 :::
 
