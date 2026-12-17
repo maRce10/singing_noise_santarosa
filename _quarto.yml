@@ -5,6 +5,7 @@ project:
     - index.qmd
     - scripts/noise_measurement.qmd
     - scripts/stats_dawn_focal.qmd
+    - scripts/song_duration.qmd
 
 execute:
   freeze: auto
@@ -24,6 +25,8 @@ website:
         text: Noise measurement
       - href: scripts/stats_dawn_focal.qmd
         text: Statistical analysis
+      - href: scripts/song_duration.qmd
+        text: Song duration
     right:
       - icon: github
         href: https://github.com/maRce10/singing_noise_santarosa

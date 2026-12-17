@@ -28,6 +28,7 @@
 /scripts/*
 !/scripts/noise_measurement.qmd
 !/scripts/stats_dawn_focal.qmd
+!/scripts/song_duration.qmd
 !/scripts/qmd.css
 !/data/
 /data/*
