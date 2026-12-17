@@ -257,6 +257,84 @@ ggplot(ce_site, aes(x = hora, y = estimate__, color = sitio, fill = sitio)) +
   theme(strip.background = element_blank(), strip.text = element_text(face = "bold"))
 ```
 
+## Timing of the dawn chorus
+
+Do the species sing earlier or later in the morning at the site with high traffic? The site model above lets each species have its own pattern through the morning, but the same pattern at both sites. This model gives each species a different pattern at each site.
+
+- **Response**: number of songs per recording (negative binomial)
+- **Formula**: `songs ~ species * site + s(hour, by = species:site) + (1 | day) + (1 | point) + (1 | recording)`
+- **Predictors**: as in the site model, but with a separate smooth of hour for each species at each site
+- **Random effects** and **priors**: as in the site model
+- Compared with LOO against the site model (same smooth at both sites). The timing of singing is summarized as the **mean singing time** (the average hour weighted by the expected number of songs, between 05:00 and 08:00) and the **peak time** (hour with the highest expected number of songs)
+
+```{r}
+# species x site groups for the smooths (simple codes: spaces and symbols in level names break brms smooth terms)
+sp_code <- c("White-tipped Dove" = "dove", "Thicket Tinamou" = "tinamou", "Yellow-green Vireo" = "vireo")
+st_code <- c("low traffic" = "low", "high traffic" = "high")
+dat[, esp_sitio := factor(paste(sp_code[as.character(especie)], st_code[as.character(sitio)], sep = "_"))]
+
+m_time <- brm(
+  cantos ~ especie * sitio + s(hora_sc, by = esp_sitio) + (1 | dia) + (1 | punto) + (1 | grabacion),
+  data = dat,
+  family = negbinomial(),
+  prior = c(prior(normal(0, 2), "b"), prior(normal(0, 3), "Intercept")),
+  iter = iter, chains = chains, cores = cores,
+  control = list(adapt_delta = 0.99, max_treedepth = 15),
+  file = "./data/processed/m_tiempo_coro_v2.rds",
+  file_refit = "on_change"
+)
+
+loo::loo_compare(loo(m_time), loo(m2_inter))
+```
+
+```{r}
+hgrid <- seq(min(dat$hora_sc), max(dat$hora_sc), length.out = 100)
+nd_t <- CJ(especie = levels(dat$especie), sitio = levels(dat$sitio), hora_sc = hgrid)
+nd_t[, esp_sitio := factor(paste(sp_code[especie], st_code[sitio], sep = "_"), levels = levels(dat$esp_sitio))]
+ep_t <- posterior_epred(m_time, newdata = nd_t, re_formula = NA)
+hours <- hgrid * sd(dat$hora) + mean(dat$hora)
+
+timing <- rbindlist(lapply(levels(dat$especie), function(sp) {
+  per_site <- lapply(levels(dat$sitio), function(st) {
+    mu <- ep_t[, nd_t$especie == sp & nd_t$sitio == st]
+    list(mean = as.vector(mu %*% hours / rowSums(mu)), peak = hours[apply(mu, 1, which.max)])
+  })
+  names(per_site) <- levels(dat$sitio)
+  rbindlist(lapply(c("mean", "peak"), function(m) {
+    lo <- per_site[["low traffic"]][[m]]
+    hi <- per_site[["high traffic"]][[m]]
+    df <- (hi - lo) * 60
+    data.table(especie = sp, measure = ifelse(m == "mean", "mean singing time", "peak time"),
+               low_traffic = median(lo), high_traffic = median(hi),
+               diff_min = median(df), l95 = quantile(df, 0.025), u95 = quantile(df, 0.975))
+  }))
+}))
+
+hhmm <- function(x) {
+  m <- round(x * 60)
+  sprintf("%02d:%02d", m %/% 60, m %% 60)
+}
+timing[, .(species = especie, measure, low_traffic = hhmm(low_traffic), high_traffic = hhmm(high_traffic), difference_min = round(diff_min), l95 = round(l95), u95 = round(u95))]
+```
+
+Differences are in minutes (high traffic minus low traffic); negative values mean earlier singing with high traffic.
+
+```{r}
+timing_plot <- timing[measure == "mean singing time"]
+timing_plot[, especie := factor(especie, levels = rev(sp_names))]
+
+gg_timing <- ggplot(timing_plot, aes(x = diff_min, y = especie)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "gray50") +
+  geom_pointrange(aes(xmin = l95, xmax = u95), color = viridis(1, begin = 0.3), size = 0.7) +
+  labs(x = "Difference in mean singing time (min)\nhigh traffic - low traffic", y = NULL) +
+  theme_classic(base_size = 13)
+
+gg_timing
+ggsave("./output/figures/chorus_timing.png", gg_timing, width = 6, height = 3, dpi = 300)
+
+fwrite(timing, "./data/processed/chorus_timing_dawn.csv")
+```
+
 ## Background noise model: background noise in the species' band
 
 Does background noise in each species' own frequency band reduce its singing? Noise is centered within site, so the effect is estimated from variation among recordings within each site (hour, day, traffic) and is not affected by differences in microphone sensitivity between the two recorders.

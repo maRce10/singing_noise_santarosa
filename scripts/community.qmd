@@ -1,0 +1,251 @@
+---
+title: Bird community
+subtitle: Species richness and composition at the sites with high and low traffic (dawn, April 2014)
+author: <a href="https://marce10.github.io/">Marcelo Araya-Salas</a>
+date: "`r Sys.Date()`"
+toc: true
+toc-depth: 2
+toc-location: left
+number-sections: true
+highlight-style: pygments
+format:
+  html:
+    df-print: kable
+    code-fold: true
+    code-tools: true
+    css: qmd.css
+editor_options:
+  chunk_output_type: console
+---
+
+```{r set root directory}
+#| eval: true
+#| echo: false
+
+knitr::opts_knit$set(root.dir = "..")
+```
+
+```{r setup style}
+#| message: false
+#| warning: false
+
+knitr::opts_chunk$set(
+  tidy.opts = list(width.cutoff = 65),
+  tidy = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+::: {.alert .alert-info}
+
+# Purpose {.unnumbered .unlisted}
+
+- Compare the number of bird species singing per recording between the sites with high and low traffic
+- Test whether high traffic reduces the presence of species with low-frequency songs more than that of species with high-frequency songs
+
+:::
+
+# Load packages {.unnumbered .unlisted}
+
+```{r load packages}
+sketchy::load_packages(packages = c("knitr", "formatR", "brms", "ggplot2", "readxl", "data.table", "viridis", github = "maRce10/brmsish"))
+
+options(brms.backend = "cmdstanr")
+
+chains <- cores <- 4
+iter <- 4000
+
+brms_summary <- function(...) {
+  extended_summary(...,
+    highlight = TRUE,
+    remove.intercepts = TRUE,
+    trace.palette = viridis::mako,
+    fill = "#54C9ADFF"
+  )
+}
+```
+
+# Data
+
+The data come from the annotation of all bird species in the dawn recordings (sheet `1. HOJA` of `MS_Chaves-Acuñaetal_AvesStaRosa_julio2025_revWCA.xlsx`): one row per species detected in each recording, and a row "ninguna" for recordings with no species. Species frequencies (dominant frequency of the song) come from sheet `3. spp_por_punto_de_grabacion`.
+
+```{r}
+xl <- "./data/raw/MS_Chaves-Acuñaetal_AvesStaRosa_julio2025_revWCA.xlsx"
+h <- as.data.table(suppressMessages(read_excel(xl, sheet = "1. HOJA")))[, 1:4]
+setnames(h, c("hora", "sitio", "punto", "especie"))
+h[, hora := format(hora, "%H:%M")]
+h[, grabacion := paste(punto, hora)]
+
+# recordings: every recording in the sheet, with or without species
+recs <- unique(h[, .(grabacion, sitio, punto, hora)])
+recs[, sitio := factor(ifelse(sitio == "HW", "high traffic", "low traffic"), levels = c("low traffic", "high traffic"))]
+recs[, hora_num := as.numeric(substr(hora, 1, 2)) + as.numeric(substr(hora, 4, 5)) / 60]
+recs[, hora_sc := (hora_num - mean(hora_num)) / sd(hora_num)]
+
+pres <- unique(h[especie != "ninguna", .(grabacion, especie)])
+
+# species frequencies (fixing spelling differences with sheet 1)
+fr <- as.data.table(suppressMessages(read_excel(xl, sheet = "3. spp_por_punto_de_grabacion")))[, c(2, 5)]
+setnames(fr, c("especie", "freq_dom"))
+fr <- fr[!is.na(especie)]
+fix <- c("Amazona albrifrons" = "Amazona albifrons", "Campylorhynchus rafinucha" = "Campylorhynchus rufinucha", "Leptotyla verreauxi" = "Leptotila verreauxi", "Trogon melanochephalus" = "Trogon melanocephalus", "Xiphorynchus flavigaster" = "Xiphorhynchus flavigaster")
+fr[especie %in% names(fix), especie := fix[especie]]
+fr[, freq_khz := freq_dom / 1000]
+
+data.table(recordings = nrow(recs), recordings_without_species = recs[!grabacion %in% pres$grabacion, .N], species = uniqueN(pres$especie), species_with_frequency = sum(unique(pres$especie) %in% fr$especie))
+```
+
+Species without a frequency in sheet 3 are used for richness but not for the frequency analysis:
+
+```{r}
+setdiff(unique(pres$especie), fr$especie)
+```
+
+# Species richness
+
+```{r}
+rich <- merge(recs, pres[, .(n_species = .N), by = grabacion], by = "grabacion", all.x = TRUE)
+rich[is.na(n_species), n_species := 0]
+
+rich[, .(recordings = .N, mean_species = round(mean(n_species), 2), max_species = max(n_species)), by = sitio]
+```
+
+- **Response**: number of species detected in a recording (Poisson)
+- **Formula**: `species ~ site + s(hour) + (1 | point)`
+- **Predictors**: site (low traffic, high traffic) and a smooth of hour, because the number of singing species changes through the morning
+- **Random effects**: recording point (each point was recorded on a single morning, so it also accounts for the day)
+- **Priors**: `normal(0, 1)` on the site effect (log scale); brms defaults for the rest
+
+```{r}
+m_rich <- brm(
+  n_species ~ sitio + s(hora_sc) + (1 | punto),
+  data = rich,
+  family = poisson(),
+  prior = c(prior(normal(0, 1), "b")),
+  iter = iter, chains = chains, cores = cores,
+  control = list(adapt_delta = 0.99, max_treedepth = 15),
+  file = "./data/processed/m_riqueza.rds",
+  file_refit = "on_change"
+)
+```
+
+```{r}
+#| output: asis
+
+brms_summary(m_rich, gsub.pattern = c("b_", "sitiohightraffic", "shora_sc_1"), gsub.replacement = c("", "high traffic", "hour (smooth)"))
+```
+
+```{r}
+b_rich <- exp(as_draws_df(m_rich)$b_sitiohightraffic)
+rich_ratio <- data.table(measure = "species per recording, high traffic / low traffic", ratio = median(b_rich), l95 = quantile(b_rich, 0.025), u95 = quantile(b_rich, 0.975))
+rich_ratio
+
+ce_rich <- as.data.table(conditional_effects(m_rich, "hora_sc:sitio")[[1]])
+ce_rich[, hora := hora_sc * sd(recs$hora_num) + mean(recs$hora_num)]
+
+gg_rich <- ggplot(ce_rich, aes(x = hora, y = estimate__, color = sitio, fill = sitio)) +
+  geom_ribbon(aes(ymin = lower__, ymax = upper__), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 1) +
+  scale_color_viridis_d(begin = 0.2, end = 0.75, name = "Site") +
+  scale_fill_viridis_d(begin = 0.2, end = 0.75, name = "Site") +
+  labs(x = "Hour", y = "Species per recording") +
+  theme_classic(base_size = 13)
+
+gg_rich
+```
+
+# Species presence and song frequency
+
+Does high traffic reduce the presence of low-frequency species more than that of high-frequency species? Each species is scored as present or absent in every recording.
+
+```{r}
+grid <- CJ(grabacion = recs$grabacion, especie = intersect(unique(pres$especie), fr$especie))
+grid[, presente := as.integer(paste(grabacion, especie) %in% paste(pres$grabacion, pres$especie))]
+grid <- merge(grid, recs[, .(grabacion, sitio, punto, hora_sc)], by = "grabacion")
+grid <- merge(grid, fr[, .(especie, freq_khz)], by = "especie")
+grid[, log_freq_sc := as.numeric(scale(log2(freq_khz)))]
+
+data.table(rows = nrow(grid), species = uniqueN(grid$especie), presences = sum(grid$presente))
+```
+
+- **Response**: whether a species was detected in a recording (Bernoulli)
+- **Formula**: `present ~ site * frequency + s(hour) + (site | species) + (1 | point) + (1 | recording)`
+- **Predictors**: site, the species' dominant song frequency (log2 kHz, scaled) and their interaction, which tests whether the site effect depends on song frequency; a smooth of hour
+- **Random effects**: species (intercept and site slope, so that each species has its own site effect), recording point and recording
+- **Priors**: `normal(0, 1)` on the fixed effects (log-odds scale); brms defaults for the rest
+- Variable names in the code: `presente` = present, `sitio` = site, `log_freq_sc` = frequency, `hora_sc` = hour, `especie` = species, `punto` = point, `grabacion` = recording
+
+```{r}
+m_pres <- brm(
+  presente ~ sitio * log_freq_sc + s(hora_sc) + (sitio | especie) + (1 | punto) + (1 | grabacion),
+  data = grid,
+  family = bernoulli(),
+  prior = c(prior(normal(0, 1), "b")),
+  iter = iter, chains = chains, cores = cores,
+  control = list(adapt_delta = 0.99, max_treedepth = 15),
+  file = "./data/processed/m_presencia_frecuencia.rds",
+  file_refit = "on_change"
+)
+```
+
+```{r}
+#| output: asis
+
+brms_summary(m_pres, gsub.pattern = c("b_", "sitiohightraffic", "log_freq_sc", "shora_sc_1", ":"), gsub.replacement = c("", "high traffic", "frequency", "hour (smooth)", " x "))
+```
+
+## Site effect by song frequency
+
+Odds ratio of detecting each species at the site with high traffic relative to the site with low traffic, against its song frequency. The line is the model's prediction from the site x frequency interaction (median and 95% credible interval); points are the species estimates.
+
+```{r}
+dp <- as_draws_df(m_pres)
+
+sp_tab <- unique(grid[, .(especie, freq_khz, log_freq_sc)])
+sp_tab <- merge(sp_tab, grid[, .(recordings_present = sum(presente)), by = especie], by = "especie")
+
+sp_site <- rbindlist(lapply(seq_len(nrow(sp_tab)), function(i) {
+  sp <- sp_tab$especie[i]
+  e <- dp$b_sitiohightraffic + dp$`b_sitiohightraffic:log_freq_sc` * sp_tab$log_freq_sc[i] + dp[[paste0("r_especie[", gsub(" ", ".", sp), ",sitiohightraffic]")]]
+  data.table(especie = sp, or = median(exp(e)), l95 = quantile(exp(e), 0.025), u95 = quantile(exp(e), 0.975))
+}))
+sp_site <- merge(sp_tab, sp_site, by = "especie")
+
+line_grid <- data.table(log_freq_sc = seq(min(sp_tab$log_freq_sc), max(sp_tab$log_freq_sc), length.out = 100))
+line_grid[, freq_khz := 2^(log_freq_sc * sd(log2(sp_tab$freq_khz)) + mean(log2(sp_tab$freq_khz)))]
+line_draws <- sapply(line_grid$log_freq_sc, function(x) exp(dp$b_sitiohightraffic + dp$`b_sitiohightraffic:log_freq_sc` * x))
+line_grid[, `:=`(or = apply(line_draws, 2, median), l95 = apply(line_draws, 2, quantile, 0.025), u95 = apply(line_draws, 2, quantile, 0.975))]
+
+int <- dp$`b_sitiohightraffic:log_freq_sc`
+data.table(term = "site x frequency (log-odds per SD of log2 frequency)", estimate = median(int), l95 = quantile(int, 0.025), u95 = quantile(int, 0.975), prob_positive = mean(int > 0))
+
+gg_comm <- ggplot(sp_site, aes(x = freq_khz, y = or)) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "gray50") +
+  geom_ribbon(data = line_grid, aes(ymin = l95, ymax = u95), fill = viridis(1, begin = 0.3), alpha = 0.15) +
+  geom_line(data = line_grid, color = viridis(1, begin = 0.3), linewidth = 1) +
+  geom_point(aes(size = recordings_present), color = viridis(1, begin = 0.6), alpha = 0.8) +
+  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8)) +
+  scale_y_log10() +
+  scale_size_continuous(name = "Recordings with\nthe species", range = c(1.5, 5)) +
+  labs(x = "Dominant song frequency (kHz)", y = "Detection odds ratio\n(high traffic / low traffic)") +
+  theme_classic(base_size = 13)
+
+gg_comm
+ggsave("./output/figures/community_frequency.png", gg_comm, width = 6.5, height = 4.5, dpi = 300)
+
+sp_site[order(freq_khz), .(species = especie, freq_khz = round(freq_khz, 2), recordings_present, odds_ratio = round(or, 2), l95 = round(l95, 2), u95 = round(u95, 2))]
+```
+
+# Interpretation
+
+- Site comparisons rest on one site per traffic level, so they may include other differences between the two places besides traffic.
+- Species are scored as detected or not detected in each recording, so a lower detection at the site with high traffic can mean fewer individuals, less singing or songs masked by traffic noise.
+
+# Session information {.unnumbered .unlisted}
+
+```{r session info}
+#| echo: false
+
+sessionInfo()
+```

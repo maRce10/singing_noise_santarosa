@@ -1,6 +1,6 @@
 ---
-title: Song duration and traffic noise
-subtitle: Are songs shorter when they overlap with traffic noise? (dawn, April 2014)
+title: Songs during traffic noise
+subtitle: Do birds sing less often and shorter songs while vehicles pass? (dawn, April 2014)
 author: <a href="https://marce10.github.io/">Marcelo Araya-Salas</a>
 date: "`r Sys.Date()`"
 toc: true
@@ -41,6 +41,7 @@ knitr::opts_chunk$set(
 
 # Purpose {.unnumbered .unlisted}
 
+- Test whether birds sing less often during traffic noise than when there is no noise (temporal avoidance), within the same recording and species
 - Test whether songs are shorter when they overlap with traffic noise than when there is no noise, within the same recording and species
 
 :::
@@ -79,7 +80,83 @@ d[, grabacion := paste(punto, hora)]
 d[, .(rows = .N, with_songs = sum(cantos > 0), with_this_part = sum(duracion_tratamiento > 0)), by = tipo_ruido]
 ```
 
-The biophony part has no songs in any row, although cicadas were present in `r d[tipo_ruido == "biofonia", sum(duracion_tratamiento > 0)]` of them, so it is left out (pending check with the data collector). The comparison is between songs during traffic noise and songs with no noise.
+The biophony part has no songs in any row, although cicadas were present in `r d[tipo_ruido == "biofonia", sum(duracion_tratamiento > 0)]` of them, so it is left out (pending check with the data collector). The comparisons are between the time with traffic noise and the time with no noise.
+
+# Song rate during traffic noise
+
+Do birds avoid singing while vehicles pass? The number of songs of each species during the time with traffic noise is compared with the number during the time with no noise in the same recording, accounting for how long each part lasted.
+
+```{r}
+rate <- d[tipo_ruido %in% c("antrofonia", "ventana") & duracion_tratamiento > 0]
+rate[, noise := factor(ifelse(tipo_ruido == "antrofonia", "traffic noise", "no noise"), levels = c("no noise", "traffic noise"))]
+
+# songs per minute in each part (all species pooled)
+rate[, .(rows = .N, seconds = round(sum(duracion_tratamiento)), songs = sum(cantos), songs_per_min = round(60 * sum(cantos) / sum(duracion_tratamiento), 2)), by = noise]
+```
+
+- **Response**: number of songs of a species in a part of a recording (negative binomial)
+- **Formula**: `songs ~ noise + offset(log(part duration)) + (noise | species) + (1 | recording) + (1 | recording:species)`
+- **Predictors**: noise (no noise, traffic noise). The offset turns counts into rates (songs per second), so parts of different length can be compared. The species random slope lets the effect differ among species
+- **Random effects**: species (intercept and noise slope), recording and recording x species, so that the comparison is mainly within each recording and species
+- **Priors**: `normal(0, 1)` on the noise effect (log scale); brms defaults for the rest
+- Variable names in the code: `cantos` = songs, `duracion_tratamiento` = part duration (s), `noise` = noise, `especie` = species, `grabacion` = recording
+
+```{r}
+m_rate <- brm(
+  cantos ~ noise + offset(log(duracion_tratamiento)) + (noise | especie) + (1 | grabacion) + (1 | grabacion:especie),
+  data = rate,
+  family = negbinomial(),
+  prior = c(prior(normal(0, 1), "b")),
+  iter = iter, chains = chains, cores = cores,
+  control = list(adapt_delta = 0.99, max_treedepth = 15),
+  file = "./data/processed/m_tasa_traslape.rds",
+  file_refit = "on_change"
+)
+```
+
+```{r}
+#| output: asis
+
+brms_summary(m_rate, gsub.pattern = c("b_", "noisetrafficnoise"), gsub.replacement = c("", "traffic noise"))
+```
+
+## Song rate with traffic noise relative to no noise
+
+Ratio of song rate with traffic noise over no noise, for all species (fixed effect) and for the species with songs in at least 10 recordings.
+
+```{r}
+common <- c("Crypturellus cinnamomeus" = "Thicket Tinamou", "Leptotila verreauxi" = "White-tipped Dove", "Vireo flavoviridis" = "Yellow-green Vireo", "Chiroxiphia linearis" = "Long-tailed Manakin")
+
+draws_r <- as_draws_df(m_rate)
+b_r <- draws_r$b_noisetrafficnoise
+
+sp_rate <- rate[, .(recordings_with_songs = uniqueN(grabacion[cantos > 0])), by = especie][recordings_with_songs >= 10][order(-recordings_with_songs)]
+
+rate_ratio <- rbind(
+  data.table(group = "All species", ratio = median(exp(b_r)), l95 = quantile(exp(b_r), 0.025), u95 = quantile(exp(b_r), 0.975)),
+  rbindlist(lapply(sp_rate$especie, function(sp) {
+    r <- exp(b_r + draws_r[[paste0("r_especie[", gsub(" ", ".", sp), ",noisetrafficnoise]")]])
+    data.table(group = sp, ratio = median(r), l95 = quantile(r, 0.025), u95 = quantile(r, 0.975))
+  }))
+)
+rate_ratio[group %in% names(common), group := common[group]]
+rate_ratio
+
+rate_ratio[, group := factor(group, levels = rev(group))]
+
+gg_rate <- ggplot(rate_ratio, aes(x = ratio, y = group)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "gray50") +
+  geom_pointrange(aes(xmin = l95, xmax = u95), color = viridis(1, begin = 0.3), size = 0.6) +
+  scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4, 8)) +
+  labs(x = "Song rate with traffic noise / no noise", y = NULL) +
+  theme_classic(base_size = 13) +
+  theme(axis.text.y = element_text(face = ifelse(levels(rate_ratio$group) %in% c("All species", common), "plain", "italic")))
+
+gg_rate
+ggsave("./output/figures/song_rate.png", gg_rate, width = 6, height = 0.6 + 0.35 * nrow(rate_ratio), dpi = 300)
+```
+
+# Song duration during traffic noise
 
 ```{r}
 dur <- d[tipo_ruido %in% c("antrofonia", "ventana") & cantos > 0]
@@ -106,8 +183,6 @@ pairs[, .(pairs = .N, median_ratio = round(median(ratio), 2), shorter_with_noise
 Song duration relative to the mean duration of each species (all its rows with songs), with and without traffic noise. Lines join the two values from the same recording and species; values are on a log scale, so equal distances above and below 1 are equal proportional changes.
 
 ```{r}
-common <- c("Crypturellus cinnamomeus" = "Thicket Tinamou", "Leptotila verreauxi" = "White-tipped Dove", "Vireo flavoviridis" = "Yellow-green Vireo", "Chiroxiphia linearis" = "Long-tailed Manakin")
-
 sp_mean <- dur[, .(mean_dur = mean(duracion)), by = especie]
 pl <- melt(pairs, id.vars = c("grabacion", "especie"), measure.vars = c("no noise", "traffic noise"), variable.name = "noise", value.name = "duracion")
 pl[, noise := factor(ifelse(noise == "no noise", "none", "traffic"), levels = c("none", "traffic"))]
@@ -136,7 +211,7 @@ gg_pairs
 ggsave("./output/figures/song_duration_pairs.png", gg_pairs, width = 10, height = 4.5, dpi = 300)
 ```
 
-# Model
+## Duration model
 
 - **Response**: mean song duration (s) of a species in a part of a recording (log-normal)
 - **Formula**: `duration ~ noise + (noise | species) + (1 | recording) + (1 | recording:species)`
