@@ -82,6 +82,34 @@ d[, .(rows = .N, with_songs = sum(cantos > 0), with_this_part = sum(duracion_tra
 
 The biophony part has no songs in any row, although cicadas were present in `r d[tipo_ruido == "biofonia", sum(duracion_tratamiento > 0)]` of them, so it is left out (pending check with the data collector). The comparisons are between the time with traffic noise and the time with no noise.
 
+::: {.callout-warning}
+## How "traffic noise" was defined
+
+The parts with traffic noise were not measured from sound levels: they were marked by hand on the spectrogram by the data collectors (sheet `4. Ruidos`). The criterion used to decide where a traffic noise segment starts and ends is not documented, and the annotations differ a lot between sites (table below). At the low traffic site, the anthropophony usually covers the whole 2-min recording and is restricted to low frequencies. This suggests a distant, continuous noise (for instance the hum of the highway) rather than single vehicles passing. At the high traffic site the segments are shorter and broader in frequency, as expected from passing vehicles. In some recordings the parts add up to more than 120 s, so anthropophony and biophony overlap.
+
+Therefore, "traffic noise" in this page mixes passing vehicles (mostly at the high traffic site) with continuous low-frequency noise (mostly at the low traffic site). The comparisons are still valid as "annotated anthropogenic noise vs no noise" within the same recording, but they cannot be taken as evidence of avoidance of passing vehicles until the annotation criterion is confirmed (pending check with the data collector).
+:::
+
+```{r}
+# time with each type of noise per recording, by site
+parts <- unique(d[, .(grabacion, sitio, tipo_ruido, duracion_tratamiento)])
+parts <- parts[, .(s = sum(duracion_tratamiento)), by = .(grabacion, sitio, tipo_ruido)]
+part_tab <- dcast(parts, grabacion + sitio ~ tipo_ruido, value.var = "s", fill = 0)
+
+ruidos <- as.data.table(suppressMessages(read_excel("./data/raw/MS_Chaves-Acuñaetal_AvesStaRosa_julio2025_revWCA.xlsx", sheet = "4. Ruidos")))
+setnames(ruidos, make.names(names(ruidos)))
+ant <- ruidos[Ruido == "Antrofonia", .(event_s = median(Delta.time..s.), fmax_khz = median(Frecuencia.máxima..Hz.)/1000), by = Sitio]
+
+ann <- part_tab[, .(`anthropophony per recording (s)` = round(mean(antrofonia), 1),
+    `recordings with some time with no noise` = paste0(round(100 * mean(ventana > 0)), "%"),
+    `recordings with parts adding up to > 120 s` = sum(antrofonia + biofonia + ventana > 120.5)), by = sitio]
+ann <- merge(ann, ant[, .(sitio = Sitio, `median anthropophony event (s)` = round(event_s), `median max. frequency of the event (kHz)` = round(fmax_khz, 1))], by = "sitio")
+ann[, sitio := ifelse(sitio == "HW", "high traffic", "low traffic")]
+setnames(ann, "sitio", "site")
+ann
+```
+
+
 # Song rate during traffic noise
 
 Do birds avoid singing while vehicles pass? The number of songs of each species during the time with traffic noise is compared with the number during the time with no noise in the same recording, accounting for how long each part lasted.
@@ -276,6 +304,7 @@ ggsave("./output/figures/song_duration.png", gg_dur, width = 6, height = 3.5, dp
 
 - Each comparison is made within the same recording and species, so differences between sites, points, hours and individuals do not affect it.
 - Durations were measured on the spectrogram. Since the songs were detected in both conditions, noise is expected to affect the whole song rather than only its edges, so a shorter duration with noise is interpreted as songs being shorter.
+- The traffic noise parts were annotated by hand and, at the low traffic site, mostly correspond to a continuous low-frequency noise covering the whole recording rather than to passing vehicles (see the warning in the Data section). The lower song rate during these parts may reflect avoidance of noisy periods in general, not necessarily of passing vehicles.
 - The biophony (cicada) part has no songs in any row and could not be analysed.
 
 # Session information {.unnumbered .unlisted}
